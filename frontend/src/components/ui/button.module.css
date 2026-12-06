@@ -12,9 +12,9 @@
     border-radius: 999px;
     font-family: var(--font-sans);
     font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.03em;
+    letter-spacing: 0;
     white-space: nowrap;
     cursor: pointer;
     transition:
@@ -41,14 +41,14 @@
     height: 0.875rem;
   }
 
-  /* Amber-to-gold gradient with ink text: the main call to action. */
+  /* Flat gold with ink text: the main call to action (design V2). */
   .primary {
-    background-image: var(--gradient-gold);
-    color: var(--ink);
+    background: var(--gold);
+    color: var(--char);
   }
 
   .primary:hover {
-    filter: brightness(1.04) saturate(1.05);
+    background: #f7c45c;
   }
 
   /* Ink pill with white text. */
@@ -71,15 +71,28 @@
     background: var(--cream);
   }
 
-  /* Outlined pill. */
+  /* Outlined pill on light backgrounds. */
   .secondary {
-    border-color: var(--line-warm);
+    border-color: var(--char);
     background: transparent;
-    color: var(--ink);
+    color: var(--char);
   }
 
   .secondary:hover {
-    border-color: var(--ink);
+    background: var(--char);
+    color: #ffffff;
+  }
+
+  /* Outlined pill on photographs. */
+  .ghost {
+    border-color: #ffffff;
+    background: transparent;
+    color: #ffffff;
+  }
+
+  .ghost:hover {
+    background: #ffffff;
+    color: var(--char);
   }
 
   .lg {

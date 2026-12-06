@@ -32,7 +32,7 @@ export default async function CitiesPage() {
         explore={t.servicePage.explore}
         crumbs={[{ label: t.pages.breadcrumbHome, path: "/" }, { label: t.nav.cities }]}
       >
-        <BookingBar locale={locale} labels={t.site.bookingBar} />
+        <BookingBar locale={locale} labels={t.site.booking} />
       </PageBanner>
 
       <div id="content" className="scroll-mt-24">

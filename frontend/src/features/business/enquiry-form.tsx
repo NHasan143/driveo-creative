@@ -161,7 +161,7 @@ export function EnquiryForm({ copy, cities, services }: EnquiryFormProps) {
               </select>
               <ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute end-0 top-1/2 size-3 -translate-y-1/2 text-ink" />
             </div>
-            <input id={fieldId("phone")} name="phone" type="tel" autoComplete="tel-national" className={cn(lineClass, "border-0")} />
+            <input id={fieldId("phone")} name="phone" type="tel" autoComplete="tel-national" placeholder={copy.phonePlaceholder} className={cn(lineClass, "border-0")} />
           </div>
         </Field>
 

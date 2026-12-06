@@ -50,7 +50,7 @@ export function SiteFooter({ locale, nav, footer, site, cityNames }: SiteFooterP
   const contactRow = "flex items-center gap-2 text-sm leading-[1.6] font-medium tracking-[-0.01em] whitespace-nowrap text-sand-light xl:text-base";
 
   return (
-    <footer id={ANCHORS.contact} className="scroll-mt-24 bg-night">
+    <footer id={ANCHORS.contact} className="scroll-mt-24 bg-night font-footer">
       <div className="site-shell pt-10 pb-12 xl:w-[min(100%-10.875rem,79.5rem)] xl:pt-[4.375rem] xl:pb-[4.5rem]">
         <div className="flex flex-col gap-10 xl:flex-row xl:items-center xl:gap-36">
           <div className="flex flex-col gap-8 xl:w-[21.75rem] xl:shrink-0 xl:gap-[4.5rem]">
@@ -91,7 +91,7 @@ export function SiteFooter({ locale, nav, footer, site, cityNames }: SiteFooterP
             </Column>
 
             <Column title={copy.company}>
-              <li><Link href={`${href("/")}#${ANCHORS.about}`} className={linkClass}>{copy.about}</Link></li>
+              <li><Link href={href("/about")} className={linkClass}>{copy.about}</Link></li>
               <li><Link href={href("/fleet")} className={linkClass}>{copy.fleet}</Link></li>
               <li><Link href={href("/process")} className={linkClass}>{copy.how}</Link></li>
               <li><Link href={href("/help")} className={linkClass}>{copy.faq}</Link></li>

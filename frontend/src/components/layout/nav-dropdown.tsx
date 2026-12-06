@@ -21,11 +21,13 @@ interface NavDropdownProps {
   /** A last, separated link, e.g. "All services". */
   footer?: NavDropdownItem;
   current?: boolean;
+  /** A small pill after the label, e.g. "New". */
+  badge?: string;
   className?: string;
 }
 
 /** A header menu ("Our Services", "For Business"): opens on hover, click, touch or the arrow keys. */
-export function NavDropdown({ label, items, footer, current = false, className }: NavDropdownProps) {
+export function NavDropdown({ label, items, footer, current = false, badge, className }: NavDropdownProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -114,6 +116,11 @@ export function NavDropdown({ label, items, footer, current = false, className }
         }}
       >
         {label}
+        {badge && (
+          <span className="rounded-full bg-gold-deep px-1.5 py-[3px] text-xs leading-none font-semibold text-white group-data-[overlay]/header:bg-gold group-data-[overlay]/header:text-char">
+            {badge}
+          </span>
+        )}
         <CaretDownIcon aria-hidden="true" className={styles.chevron} />
       </button>
       <div id={panelId} hidden={!open} className={styles.panel}>

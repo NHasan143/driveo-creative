@@ -1,9 +1,13 @@
-/** Top-level site pages, for the sitemap. `segment` is the route folder under app/[locale]/(site). */
+/** Site pages, for the sitemap. `segment` is the route folder under app/[locale]/(site). */
 export const SITE_PAGES = [
+  { key: "tours", segment: "tours" },
+  { key: "nationalTours", segment: "tours/national" },
+  { key: "internationalTours", segment: "tours/international" },
   { key: "services", segment: "services" },
   { key: "business", segment: "business" },
   { key: "chauffeurs", segment: "chauffeurs" },
   { key: "fleet", segment: "fleet" },
+  { key: "about", segment: "about" },
   { key: "cities", segment: "cities" },
   { key: "process", segment: "process" },
   { key: "help", segment: "help" },

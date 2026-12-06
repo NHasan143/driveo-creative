@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
 import { ArrowRightIcon } from "@/components/icons/design-icons";
 import { buttonClassName } from "@/components/ui/button";
 import { useAccount } from "@/features/account";
@@ -11,31 +10,25 @@ import { cn } from "@/lib/cn";
 
 interface HeaderCtaProps {
   locale: Locale;
-  requestQuote: string;
   signIn: string;
+  bookNow: string;
   account: string;
 }
 
-/**
- * The gold pill on the right of the header: "Request Quote" on the home page
- * (desktop), and "Sign In" (or "Account" once signed in) everywhere else.
- */
-export function HeaderCta({ locale, requestQuote, signIn, account }: HeaderCtaProps) {
-  const home = useSelectedLayoutSegment() === null;
+/** "Sign In" (or "Account" once signed in) as a text link, then the gold "Book Now". */
+export function HeaderCta({ locale, signIn, bookNow, account }: HeaderCtaProps) {
   const { user } = useAccount();
-  const accountLabel = user ? account : signIn;
-  const className = cn(buttonClassName({ size: "compact" }));
 
   return (
     <>
-      {home && (
-        <Link href={bookHref(locale)} className={cn(className, "hidden xl:inline-flex")}>
-          {requestQuote}
-          <ArrowRightIcon className="rtl:-scale-x-100" />
-        </Link>
-      )}
-      <Link href={localePath(locale, "/account")} className={cn(className, home && "xl:hidden")}>
-        {accountLabel}
+      <Link
+        href={localePath(locale, "/account")}
+        className="inline-flex min-h-11 items-center text-sm leading-[1.2] font-medium whitespace-nowrap transition-opacity hover:opacity-70 xl:text-[0.9375rem]"
+      >
+        {user ? account : signIn}
+      </Link>
+      <Link href={bookHref(locale)} className={cn(buttonClassName({ size: "compact" }))}>
+        {bookNow}
         <ArrowRightIcon className="hidden xl:block rtl:-scale-x-100" />
       </Link>
     </>

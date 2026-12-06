@@ -32,7 +32,7 @@ export function TourCard({ tour, copy }: { tour: Tour; copy: CardCopy }) {
         <h3 className="text-xl leading-[1.25] font-medium text-char">{tour.title}</h3>
         <p className="mt-2 font-display text-lg leading-[1.25] text-amber-text italic xl:text-xl">{tour.tagline}</p>
         <p className="mt-5 text-[0.9375rem] leading-[1.55] text-stone-text">{tour.body}</p>
-        <div className="mt-auto flex items-center justify-between gap-4 pt-8">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-8">
           <p className="flex flex-col gap-1">
             <span className="text-[0.9375rem] font-semibold text-char">{copy.tailored}</span>
             <span className="text-sm text-ash">{copy.onRequest}</span>

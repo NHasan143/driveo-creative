@@ -33,7 +33,7 @@ export function CtaSection({ locale, copy }: { locale: Locale; copy: Dictionary[
         <div className="flex max-w-[46rem] flex-col gap-4 lg:py-20">
           <h2 className="font-display text-[2.5rem] leading-[1.05] font-medium tracking-[-0.015em] xl:text-[4.5rem]">{copy.title}</h2>
           <p className="text-[0.9375rem] leading-[1.5] text-white/90 xl:text-base">{copy.body}</p>
-          <div className="mt-4 flex flex-col gap-4 sm:flex-row xl:mt-8">
+          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap xl:mt-8">
             <Link href={bookHref(locale)} className={buttonClassName({ variant: "light", size: "lg" }, "w-full text-char sm:w-auto")}>
               {copy.instant}
             </Link>

@@ -36,7 +36,7 @@ export default async function ToursPage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <PageHero size="service" image="/media/v2/tours/hero.jpg" imageAlt={copy.hero.imageAlt} lead={copy.hero.lead} accent={copy.hero.accent} sub={copy.hero.sub}>
-        <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
+        <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
           <Link href={national} className={buttonClassName({}, "w-full sm:w-auto")}>
             {copy.hero.national}
             <ArrowRightIcon className="rtl:-scale-x-100" />
@@ -54,12 +54,12 @@ export default async function ToursPage() {
 
       <section className="bg-white py-14 xl:py-[4.375rem]">
         <div className="site-shell flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-20">
-          <div className="flex flex-col gap-6 lg:flex-1">
+          <div className="flex min-w-0 flex-col gap-6 lg:flex-1">
             <SectionHeader label={copy.journey.label} lead={copy.journey.title} />
             {copy.journey.body.map((paragraph) => (
               <Lede key={paragraph}>{paragraph}</Lede>
             ))}
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
               <Link href={national} className={buttonClassName({}, "w-full sm:w-auto")}>
                 {copy.hero.national}
                 <ArrowRightIcon className="rtl:-scale-x-100" />

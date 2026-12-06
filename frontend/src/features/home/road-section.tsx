@@ -38,13 +38,13 @@ export function RoadSection({ locale, copy, labels }: RoadSectionProps) {
     <section className="overflow-hidden bg-sand-grain py-14 xl:py-[4.375rem]">
       <div className="site-shell flex flex-col gap-8 xl:gap-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-10">
-          <div className="flex flex-col gap-5 lg:flex-1">
+          <div className="flex min-w-0 flex-col gap-5 lg:flex-1">
             <div className="flex flex-col gap-3">
               <SectionLabel>{copy.label}</SectionLabel>
               <Heading lead={copy.lead} accent={copy.accent} stacked />
             </div>
             <Lede className="mt-2 max-w-[38rem]">{copy.body}</Lede>
-            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
               <Link href={localePath(locale, "/tours/national")} className={buttonClassName({}, "w-full sm:w-auto")}>
                 {copy.national}
                 <ArrowRightIcon className="rtl:-scale-x-100" />

@@ -13,17 +13,22 @@ interface HeaderCtaProps {
   signIn: string;
   bookNow: string;
   account: string;
+  /** In the header bar: hide the Sign In link on very narrow phones (the menu still has it). */
+  compact?: boolean;
 }
 
 /** "Sign In" (or "Account" once signed in) as a text link, then the gold "Book Now". */
-export function HeaderCta({ locale, signIn, bookNow, account }: HeaderCtaProps) {
+export function HeaderCta({ locale, signIn, bookNow, account, compact = false }: HeaderCtaProps) {
   const { user } = useAccount();
 
   return (
     <>
       <Link
         href={localePath(locale, "/account")}
-        className="inline-flex min-h-11 items-center text-sm leading-[1.2] font-medium whitespace-nowrap transition-opacity hover:opacity-70 xl:text-[0.9375rem]"
+        className={cn(
+          "inline-flex min-h-11 items-center text-sm leading-[1.2] font-medium whitespace-nowrap transition-opacity hover:opacity-70 xl:text-[0.9375rem]",
+          compact && "max-[399px]:hidden",
+        )}
       >
         {user ? account : signIn}
       </Link>

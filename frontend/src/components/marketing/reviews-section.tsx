@@ -78,7 +78,7 @@ export function ReviewsSection({ copy, labels, className }: ReviewsSectionProps)
                 key={review.name}
                 onClick={() => setActive(index)}
                 className={cn(
-                  "flex w-[85%] shrink-0 cursor-pointer snap-start flex-col justify-between gap-8 rounded-[1.25rem] border p-6 transition-colors duration-300 sm:w-[22rem] lg:w-auto xl:min-h-[21.875rem]",
+                  "relative flex w-[85%] shrink-0 cursor-pointer snap-start flex-col justify-between gap-8 rounded-[1.25rem] border p-6 transition-colors duration-300 sm:w-[22rem] lg:w-auto xl:min-h-[21.875rem]",
                   dark ? "border-char bg-char" : "border-[#eaeaea] bg-white shadow-[0_4px_8px_rgba(0,0,0,0.06)]",
                 )}
               >

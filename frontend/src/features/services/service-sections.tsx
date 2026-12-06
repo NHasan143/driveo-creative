@@ -123,8 +123,8 @@ export function AirportsBand({ copy }: { copy: AirportCopy["airports"] }) {
         <SectionHeader label={copy.label} lead={copy.title} />
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {copy.groups.map((group) => (
-            <article key={group.country} className="flex flex-col rounded-[1.25rem] bg-white p-6 xl:min-h-[30rem] xl:p-8">
-              <h3 className="font-display text-[1.75rem] leading-[1.2] font-medium text-char xl:text-[2rem]">{group.country}</h3>
+            <article key={group.country} className="flex min-w-0 flex-col rounded-[1.25rem] bg-white p-6 xl:min-h-[30rem] xl:p-8">
+              <h3 className="font-display text-2xl leading-[1.2] font-medium break-words text-char sm:text-[1.75rem] xl:text-[2rem]">{group.country}</h3>
               <span aria-hidden="true" className="mt-3 block h-0.5 w-16 bg-amber-text" />
               <ul className="mt-6">
                 {group.items.map((airport) => (

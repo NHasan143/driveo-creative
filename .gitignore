@@ -121,3 +121,5 @@ docker-compose.override.yml
 coverage/
 
 .neon
+
+.playwright-mcp

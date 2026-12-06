@@ -84,7 +84,7 @@ export function SiteHeader({ locale, nav, site, services }: SiteHeaderProps) {
             <LanguageSwitcher locale={locale} label={nav.language} />
             <span aria-hidden="true" className="h-3.5 w-px bg-current opacity-60" />
           </div>
-          <HeaderCta locale={locale} signIn={site.signIn} bookNow={site.bookNow} account={nav.account} />
+          <HeaderCta locale={locale} signIn={site.signIn} bookNow={site.bookNow} account={nav.account} compact />
           <MobileMenu locale={locale} nav={nav} site={site} links={links} />
         </div>
       </div>

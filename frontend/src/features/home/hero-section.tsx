@@ -31,7 +31,7 @@ export function HeroSection({ locale, hero, booking }: HeroSectionProps) {
             <span className="font-accent text-[1.06em] text-gold italic">{hero.accent}</span>
           </h1>
           <p className="animate-rise-delay max-w-[34rem] text-[0.9375rem] leading-[1.45] text-white xl:text-lg">{hero.sub}</p>
-          <div className="animate-rise-delay mt-4 flex w-full flex-col items-center gap-6 sm:w-auto sm:flex-row sm:gap-7">
+          <div className="animate-rise-delay mt-4 flex w-full flex-col items-center gap-6 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-7">
             <Link href={localePath(locale, "/tours")} className={buttonClassName({ size: "lg" }, "w-full sm:w-auto")}>
               {hero.ctaTours}
               <ArrowRightIcon className="rtl:-scale-x-100" />

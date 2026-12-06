@@ -60,7 +60,7 @@ export function SiteFooter({ locale, nav, footer, site, cityNames }: SiteFooterP
               </Link>
               <p className="text-sm leading-[1.6] tracking-[-0.01em] text-sand xl:text-[0.9375rem]">{copy.blurb}</p>
             </div>
-            <div className="flex items-center justify-between gap-6 xl:justify-start">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 xl:justify-start">
               <p className="text-lg leading-[1.1] font-semibold tracking-[-0.01em] whitespace-nowrap text-[#f8faf8] xl:text-2xl">{copy.followUs}</p>
               <ul className="flex items-center gap-2.5" aria-label={footer.social}>
                 {socials.map(({ label, href: url, Icon }) => (

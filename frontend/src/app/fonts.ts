@@ -1,18 +1,42 @@
-import { Fraunces, Inter, Libre_Baskerville, Manrope, Noto_Kufi_Arabic, Source_Serif_4 } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Fraunces,
+  Inter,
+  Libre_Baskerville,
+  Manrope,
+  Noto_Kufi_Arabic,
+  Source_Serif_4,
+} from "next/font/google";
 
-/* Website type, from the design: Inter for text, Source Serif 4 for headings and
-   Libre Baskerville for a few card titles. All three cover Latin; Inter and
-   Source Serif 4 also cover Cyrillic for the Bulgarian site. */
+/* Website type, from the design (Figma "Final design V2"): Manrope for text and
+   controls, Source Serif 4 for headings, Cormorant Garamond italic for the gold
+   accent words, Inter for the footer, and Libre Baskerville for a few titles.
+   Manrope, Source Serif 4 and Cormorant also cover Cyrillic for the Bulgarian site. */
 
-export const inter = Inter({
+export const manrope = Manrope({
   subsets: ["latin", "latin-ext", "cyrillic"],
-  variable: "--font-inter",
+  variable: "--font-manrope",
   display: "swap",
 });
 
 export const sourceSerif = Source_Serif_4({
   subsets: ["latin", "latin-ext", "cyrillic"],
+  style: ["normal", "italic"],
   variable: "--font-source-serif",
+  display: "swap",
+});
+
+export const cormorant = Cormorant_Garamond({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["500", "600"],
+  style: ["italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+export const inter = Inter({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -30,12 +54,6 @@ export const fraunces = Fraunces({
   display: "swap",
 });
 
-export const manrope = Manrope({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
 /** Fallback for Arabic glyphs; only downloaded when Arabic text is rendered. */
 export const notoKufiArabic = Noto_Kufi_Arabic({
   subsets: ["arabic"],
@@ -44,6 +62,6 @@ export const notoKufiArabic = Noto_Kufi_Arabic({
   preload: false,
 });
 
-export const fontVariables = [inter, sourceSerif, libreBaskerville, notoKufiArabic]
+export const fontVariables = [manrope, sourceSerif, cormorant, inter, libreBaskerville, notoKufiArabic]
   .map((font) => font.variable)
   .join(" ");

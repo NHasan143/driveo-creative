@@ -34,6 +34,19 @@
   --error-text: #c73b40;
   --success: #1f9d8a;
 
+  /* Design V2 */
+  --gold: #f4b740;
+  --gold-deep: #b8772a;
+  --copper: #c36908;
+  --char: #121110;
+  --stone-text: #4a453e;
+  --ash: #6e6c6a;
+  --pebble: #807d79;
+  --sandstone: #f6f1ea;
+  --hairline: #f5f2ec;
+  --tag-border: #e4d7c3;
+  --field-border: #656563;
+
   --gradient-gold: radial-gradient(84% 350% at 100% 0%, #ff9c31 9%, #ffbe4a 55%, #f9cf2c 100%);
   --gradient-blush: linear-gradient(120deg, #f4eae6 20%, #eedcd5 38%, #e8e8e8 79%);
   --gradient-peach: linear-gradient(104deg, #f5aa89 20%, #fce1d5 38%, #e8e8e8 79%);
@@ -108,11 +121,24 @@
   --color-error: var(--error);
   --color-error-text: var(--error-text);
   --color-success: var(--success);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-copper: var(--copper);
+  --color-char: var(--char);
+  --color-stone-text: var(--stone-text);
+  --color-ash: var(--ash);
+  --color-pebble: var(--pebble);
+  --color-sandstone: var(--sandstone);
+  --color-hairline: var(--hairline);
+  --color-tag-border: var(--tag-border);
+  --color-field-border: var(--field-border);
 
-  --font-sans: var(--font-inter), var(--font-arabic), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), var(--font-arabic), system-ui, sans-serif;
+  --font-footer: var(--font-inter), var(--font-arabic), system-ui, sans-serif;
+  --font-accent: var(--font-cormorant), var(--font-source-serif), var(--font-arabic), Georgia, serif;
   --font-display: var(--font-source-serif), var(--font-arabic), Georgia, serif;
   --font-baskerville: var(--font-libre-baskerville), var(--font-source-serif), var(--font-arabic), Georgia, serif;
-  --font-mono: var(--font-inter), var(--font-arabic), system-ui, sans-serif;
+  --font-mono: var(--font-manrope), var(--font-arabic), system-ui, sans-serif;
 }
 
 /* ------------------------------------------------------------------ */
@@ -134,7 +160,7 @@
   body {
     margin: 0;
     background: var(--background);
-    color: var(--foreground);
+    color: var(--char);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -163,16 +189,39 @@
   /* Two-tone section heading: the second half is set in a muted brown. */
   .section-title {
     font-family: var(--font-display);
-    font-size: 2.25rem;
+    font-size: clamp(1.875rem, 9.5vw, 2.25rem);
+    overflow-wrap: break-word;
+    hyphens: auto;
     font-weight: 500;
     line-height: 1.08;
     letter-spacing: -0.015em;
-    color: var(--ink);
-    text-wrap: balance;
+    color: var(--char);
+    text-wrap: pretty;
   }
 
   .section-title .accent {
-    color: var(--muted-text);
+    color: var(--stone-text);
+  }
+
+  /* V2 accent: Cormorant Garamond italic, slightly larger to match the serif's x-height. */
+  .section-title .accent-italic,
+  .accent-italic {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.08em;
+    letter-spacing: -0.01em;
+    color: #3d362a;
+  }
+
+  /* Small uppercase amber label above every V2 section title. */
+  .section-label {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--gold-deep);
   }
 
   .section-title-light {
@@ -181,6 +230,17 @@
 
   .section-title-light .accent {
     color: var(--sand-light);
+  }
+
+  .section-title-light .accent-italic {
+    color: var(--gold);
+  }
+
+  /* Faint paper grain on the sand-coloured bands. */
+  .bg-sand-grain {
+    background-color: var(--sandstone);
+    background-image: radial-gradient(rgba(120, 100, 70, 0.05) 1px, transparent 1px);
+    background-size: 3px 3px;
   }
 
   /* Kept for the older pages (account, legal, booking): a small amber label. */
@@ -309,6 +369,10 @@
       font-size: 3.25rem;
       line-height: 1.05;
     }
+
+    .section-label {
+      font-size: 0.9375rem;
+    }
   }
 }
 
@@ -324,6 +388,15 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

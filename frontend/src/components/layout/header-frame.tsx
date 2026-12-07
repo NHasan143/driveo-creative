@@ -26,7 +26,7 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
     <header
       data-overlay={overlay || undefined}
       data-home={home || undefined}
-      className="group/header fixed inset-x-0 top-0 z-50 bg-white text-stone transition-[background-color,box-shadow,color] duration-300 data-[overlay]:bg-transparent data-[overlay]:text-white [&:not([data-overlay])]:shadow-[0_1px_0_var(--cream-border)]"
+      className="group/header fixed inset-x-0 top-0 z-50 bg-white text-char transition-[background-color,box-shadow,color] duration-300 data-[overlay]:bg-transparent data-[overlay]:text-white [&:not([data-overlay])]:shadow-[0_1px_0_var(--cream-border)]"
     >
       {children}
     </header>

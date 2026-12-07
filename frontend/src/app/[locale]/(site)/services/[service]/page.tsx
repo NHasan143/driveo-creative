@@ -1,26 +1,32 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ClockLargeIcon, HandshakeIcon, ShieldCheckIcon, SketchLogoIcon } from "@/components/icons/design-icons";
-import { AppSection } from "@/components/site/app-section";
-import { CheckList, toCheckItem } from "@/components/site/check-list";
-import { CitiesStrip } from "@/components/site/cities-strip";
-import { FaqSection } from "@/components/site/faq-section";
-import { IconCard } from "@/components/site/icon-card";
-import { PhotoHero } from "@/components/site/photo-hero";
-import { ReviewsSection } from "@/components/site/reviews-section";
-import { SectionIntro } from "@/components/site/section-intro";
+import { IconCard } from "@/components/marketing/cards";
+import { CtaSection } from "@/components/marketing/cta-section";
+import { FaqSection } from "@/components/marketing/faq-section";
+import { SectionHeader } from "@/components/marketing/heading";
+import { HeroBooking, PageHero } from "@/components/marketing/page-hero";
+import { ReviewsSection } from "@/components/marketing/reviews-section";
 import { ANCHORS } from "@/config/navigation";
-import { serviceStepImages, serviceUseCaseImages } from "@/config/services";
+import { serviceStepImages } from "@/config/services";
 import { BookingBar } from "@/features/booking";
+import { AirportAbout, AirportsBand, ImageCardBand, RoutesTable, SplitIntro, StepsBand } from "@/features/services/service-sections";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
-import { getSiteServices } from "@/lib/content/site-services";
+import { getSiteServices, type SiteService } from "@/lib/content/site-services";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { splitTitle } from "@/lib/split-title";
 
 type Props = PageProps<"/[locale]/services/[service]">;
+type Dictionary = Awaited<ReturnType<typeof getDictionary>>;
 
 const VALUE_ICONS = [ShieldCheckIcon, ClockLargeIcon, SketchLogoIcon, HandshakeIcon];
+const HOURLY_OCCASIONS = [
+  "/media/v2/hourly/occasion-business.jpg",
+  "/media/v2/hourly/occasion-events.jpg",
+  "/media/v2/hourly/occasion-sightseeing.jpg",
+  "/media/v2/hourly/occasion-shopping.jpg",
+];
+const AIRPORT_STEPS = ["/media/v2/airport/step-1.jpg", "/media/v2/airport/step-2.jpg", "/media/v2/airport/step-3.jpg", "/media/v2/airport/step-4.jpg"];
 
 /** Published services are prerendered; one added later renders on its first visit. */
 export async function generateStaticParams() {
@@ -50,134 +56,155 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export const instant = false;
 
-/**
- * A service page laid out like the design's "Hourly hire Service": the copy and
- * photographs come from the content admin, the section titles from the dictionary.
- */
-export default async function ServiceDetailPage({ params }: Props) {
-  const { service, locale } = await resolveService(params);
-  const t = await getDictionary(locale);
-  const copy = t.site.service;
-  const [heroLead, heroAccent] = splitTitle(service.headline);
-  const [overviewLead, overviewAccent] = splitTitle(service.overviewTitle);
-  const faqAccent =
-    service.bookingType === "hourly_hire" ? t.site.faq.accent : copy.faqAccent.replace("{service}", service.title);
+/** The service's own sections: Airport Transfers, Hourly hire and City to City follow their V2 designs; other services a shared layout. */
+function ServiceBody({ service, t }: { service: SiteService; t: Dictionary }) {
+  const copy = t.site.services;
 
+  if (service.bookingType === "airport_transfer") {
+    const airport = copy.airport;
+    return (
+      <>
+        <AirportAbout copy={airport.about} benefitsTitle={airport.about.benefitsTitle} />
+        <AirportsBand copy={airport.airports} />
+        <StepsBand label={airport.steps.label} title={airport.steps.title} items={airport.steps.items} images={AIRPORT_STEPS} />
+      </>
+    );
+  }
+
+  if (service.bookingType === "hourly_hire") {
+    const hourly = copy.hourly;
+    return (
+      <>
+        <SplitIntro
+          label={hourly.intro.label}
+          title={hourly.intro.title}
+          body={hourly.intro.body}
+          benefitsTitle={copy.benefitsTitle}
+          benefits={hourly.intro.benefits}
+          image="/media/v2/hourly/intro.jpg"
+          imageAlt={hourly.intro.imageAlt}
+        />
+        <ImageCardBand
+          label={hourly.occasions.label}
+          title={hourly.occasions.title}
+          items={hourly.occasions.items.map((item, index) => ({ ...item, image: HOURLY_OCCASIONS[index % HOURLY_OCCASIONS.length] }))}
+        />
+      </>
+    );
+  }
+
+  if (service.bookingType === "point_to_point") {
+    const city = copy.city;
+    return (
+      <>
+        <SplitIntro
+          label={city.intro.label}
+          title={city.intro.title}
+          body={city.intro.body}
+          benefitsTitle={copy.benefitsTitle}
+          benefits={city.intro.benefits}
+          image="/media/v2/city/intro.jpg"
+          imageAlt={city.intro.imageAlt}
+        />
+        <RoutesTable copy={city.routes} />
+      </>
+    );
+  }
+
+  // Services added in the content admin: their own copy and photographs.
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <PhotoHero
-        image={service.heroImage}
-        imageAlt=""
-        lead={heroLead}
-        accent={heroAccent}
-        align="bottom"
-        className="min-h-[36rem] xl:min-h-[41rem]"
-      >
-        <BookingBar locale={locale} labels={t.site.bookingBar} service={service.bookingType} />
-      </PhotoHero>
-      <CitiesStrip label={t.site.cities.label} cityNames={t.cities.names} />
-
+    <>
       {(service.overviewTitle || service.overviewBody) && (
-        <section className="section-band bg-white">
-          <div className="site-shell flex flex-col gap-7 xl:gap-0">
-            <SectionIntro badge={service.label || service.title} lead={overviewLead} accent={overviewAccent} />
-            <div className="flex flex-col gap-8 xl:ms-[27.875rem] xl:mt-10 xl:max-w-[47.75rem] xl:gap-10">
-              {service.overviewBody && (
-                <p className="text-base leading-[1.6] font-medium tracking-[0.01em] text-body xl:text-xl">{service.overviewBody}</p>
-              )}
-              {service.included.length > 0 && (
-                <div className="flex flex-col gap-4 xl:gap-5">
-                  <h3 className="text-base leading-[1.6] font-semibold tracking-[-0.03em] text-amber-text xl:text-lg">{copy.keyBenefits}</h3>
-                  <CheckList items={service.included.map(toCheckItem)} className="gap-3 xl:gap-4" />
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
+        <SplitIntro
+          label={service.label || service.title}
+          title={service.overviewTitle}
+          body={service.overviewBody}
+          benefitsTitle={copy.benefitsTitle}
+          benefits={service.included.map((line) => {
+            const [label, ...rest] = line.split(":");
+            return rest.length ? { label: label.trim(), text: rest.join(":").trim() } : { label: line, text: "" };
+          })}
+          image={service.overviewImage}
+          imageAlt=""
+        />
       )}
-
       {service.steps.length > 0 && (
-        <section className="section-band bg-cream">
-          <div className="site-shell flex flex-col gap-7 xl:gap-[3.25rem]">
-            <SectionIntro badge={copy.how.badge} lead={copy.how.lead} accent={copy.how.accent} />
-            <ol className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4 xl:gap-[1.5625rem]">
-              {service.steps.map((step, index) => (
-                <li key={step.title} className="flex flex-col gap-4">
-                  <div className="relative aspect-[312/349] overflow-hidden rounded-[1.25rem]">
-                    <Image
-                      src={serviceStepImages[index % serviceStepImages.length]}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <h3 className="text-base leading-[1.2] font-semibold tracking-[-0.01em] text-ink xl:text-lg">
-                      <span className="text-amber-text">{String(index + 1).padStart(2, "0")}.</span> {step.title}
-                    </h3>
-                    <p className="text-sm leading-[1.5] tracking-[-0.01em] text-muted-text xl:text-[0.9375rem]">{step.copy}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+        <StepsBand
+          tone="sand"
+          label={copy.airport.steps.label}
+          title={copy.airport.steps.title}
+          items={service.steps}
+          images={serviceStepImages}
+        />
       )}
-
       {service.features.length > 0 && (
-        <section className="section-band" style={{ backgroundImage: "var(--gradient-blush)" }}>
-          <div className="site-shell flex flex-col gap-7 xl:gap-[3.75rem]">
-            <SectionIntro badge={copy.values.badge} badgeTone="dark" lead={copy.values.lead} accent={copy.values.accent} stacked />
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="bg-white py-14 xl:py-[4.375rem]">
+          <div className="site-shell flex flex-col gap-8 xl:gap-12">
+            <SectionHeader label={service.title} lead={copy.benefitsTitle} />
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6">
               {service.features.map((feature, index) => (
                 <li key={feature.title} className="flex">
-                  <IconCard icon={VALUE_ICONS[index % VALUE_ICONS.length]} title={feature.title} copy={feature.copy} className="w-full" />
+                  <IconCard icon={VALUE_ICONS[index % VALUE_ICONS.length]} item={feature} className="w-full" />
                 </li>
               ))}
             </ul>
           </div>
         </section>
       )}
+    </>
+  );
+}
 
-      <section className="section-band bg-white">
-        <div className="site-shell flex flex-col gap-7 xl:gap-14">
-          <SectionIntro badge={copy.useCases.badge} lead={copy.useCases.lead} accent={copy.useCases.accent} />
-          <ul className="grid gap-5 md:grid-cols-2 xl:gap-x-6 xl:gap-y-8">
-            {copy.useCases.items.map((label, index) => (
-              <li key={label} className="relative aspect-[350/286] overflow-hidden rounded-3xl bg-white xl:aspect-[648/529]">
-                <Image
-                  src={serviceUseCaseImages[index % serviceUseCaseImages.length]}
-                  alt=""
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02)_0%,rgba(0,0,0,0)_57%,rgba(0,0,0,0.2)_81%)]"
-                />
-                <p className="absolute bottom-0 left-1/2 w-[12.5rem] -translate-x-1/2 bg-[rgba(25,22,18,0.7)] p-2.5 text-center text-base leading-[1.2] font-medium tracking-[-0.03em] text-white xl:w-[15.6875rem] xl:text-xl">
-                  {label}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+const HEROES = {
+  airport_transfer: "/media/v2/airport/hero.jpg",
+  hourly_hire: "/media/v2/hourly/hero.jpg",
+  point_to_point: "/media/v2/city/hero.jpg",
+} as const;
 
-      <ReviewsSection {...t.site.reviews} labels={t.site.carousel} />
-      <FaqSection
-        badge={t.site.faq.badge}
-        lead={t.site.faq.lead}
-        accent={faqAccent}
-        clarityTitle={t.site.faq.clarityTitle}
-        clarityBody={t.site.faq.clarityBody}
-        contactLabel={t.site.faq.contact}
-        contactHref={`#${ANCHORS.contact}`}
-        items={t.site.faq.items}
+export default async function ServiceDetailPage({ params }: Props) {
+  const { service, locale } = await resolveService(params);
+  const t = await getDictionary(locale);
+  const copy = t.site.services;
+
+  const designed =
+    service.bookingType === "airport_transfer"
+      ? copy.airport
+      : service.bookingType === "hourly_hire"
+        ? copy.hourly
+        : service.bookingType === "point_to_point"
+          ? copy.city
+          : null;
+  const [lead, accent] = designed ? [designed.hero.lead, designed.hero.accent] : splitTitle(service.headline);
+  const heroImage =
+    service.bookingType && service.bookingType in HEROES ? HEROES[service.bookingType as keyof typeof HEROES] : service.heroImage;
+  const contactHref = `#${ANCHORS.contact}`;
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <PageHero
+        size="service"
+        withBooking
+        stacked={service.bookingType === "airport_transfer"}
+        image={heroImage}
+        imageAlt={designed?.hero.imageAlt ?? ""}
+        lead={lead}
+        accent={accent}
+        sub={designed ? designed.hero.sub : service.summary}
       />
-      <AppSection copy={t.site.app} install={t.install} />
+      <HeroBooking>
+        <BookingBar locale={locale} labels={t.site.booking} service={service.bookingType} />
+      </HeroBooking>
+
+      <ServiceBody service={service} t={t} />
+
+      {designed ? (
+        <FaqSection copy={t.site.faq} accent={designed.faqAccent} items={designed.faq} contactHref={contactHref} />
+      ) : (
+        <>
+          <ReviewsSection copy={t.site.reviews} labels={t.site.carousel} />
+          <CtaSection locale={locale} copy={t.site.cta} />
+        </>
+      )}
     </main>
   );
 }

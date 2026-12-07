@@ -16,6 +16,7 @@ export interface BookQuery {
   /** `HH:MM` */
   time?: string;
   hours?: number;
+  passengers?: number;
 }
 
 /** `/book?lang=en&service=…`; empty choices are left out. */

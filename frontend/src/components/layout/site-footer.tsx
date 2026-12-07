@@ -50,7 +50,7 @@ export function SiteFooter({ locale, nav, footer, site, cityNames }: SiteFooterP
   const contactRow = "flex items-center gap-2 text-sm leading-[1.6] font-medium tracking-[-0.01em] whitespace-nowrap text-sand-light xl:text-base";
 
   return (
-    <footer id={ANCHORS.contact} className="scroll-mt-24 bg-night">
+    <footer id={ANCHORS.contact} className="scroll-mt-24 bg-night font-footer">
       <div className="site-shell pt-10 pb-12 xl:w-[min(100%-10.875rem,79.5rem)] xl:pt-[4.375rem] xl:pb-[4.5rem]">
         <div className="flex flex-col gap-10 xl:flex-row xl:items-center xl:gap-36">
           <div className="flex flex-col gap-8 xl:w-[21.75rem] xl:shrink-0 xl:gap-[4.5rem]">
@@ -60,7 +60,7 @@ export function SiteFooter({ locale, nav, footer, site, cityNames }: SiteFooterP
               </Link>
               <p className="text-sm leading-[1.6] tracking-[-0.01em] text-sand xl:text-[0.9375rem]">{copy.blurb}</p>
             </div>
-            <div className="flex items-center justify-between gap-6 xl:justify-start">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 xl:justify-start">
               <p className="text-lg leading-[1.1] font-semibold tracking-[-0.01em] whitespace-nowrap text-[#f8faf8] xl:text-2xl">{copy.followUs}</p>
               <ul className="flex items-center gap-2.5" aria-label={footer.social}>
                 {socials.map(({ label, href: url, Icon }) => (
@@ -91,7 +91,7 @@ export function SiteFooter({ locale, nav, footer, site, cityNames }: SiteFooterP
             </Column>
 
             <Column title={copy.company}>
-              <li><Link href={`${href("/")}#${ANCHORS.about}`} className={linkClass}>{copy.about}</Link></li>
+              <li><Link href={href("/about")} className={linkClass}>{copy.about}</Link></li>
               <li><Link href={href("/fleet")} className={linkClass}>{copy.fleet}</Link></li>
               <li><Link href={href("/process")} className={linkClass}>{copy.how}</Link></li>
               <li><Link href={href("/help")} className={linkClass}>{copy.faq}</Link></li>

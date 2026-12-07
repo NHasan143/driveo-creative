@@ -84,6 +84,7 @@ function oneOf<T extends string>(options: readonly T[], value: string | null): T
 /** The booking bar and "Book" links pass their choices in the query string; anything invalid is ignored. */
 function tripFromQuery(query: URLSearchParams): Trip {
   const hours = Number(query.get("hours"));
+  const passengers = Number(query.get("passengers"));
   const date = query.get("date") ?? "";
   const time = query.get("time") ?? "";
   return {
@@ -97,7 +98,7 @@ function tripFromQuery(query: URLSearchParams): Trip {
     vehicle: oneOf(FLEET_VEHICLES, query.get("vehicle")),
     flightNumber: "",
     nameSign: "",
-    passengers: 1,
+    passengers: Number.isInteger(passengers) && passengers >= 1 && passengers <= 8 ? passengers : 1,
     luggage: 0,
     quietRide: false,
     temperature: "",

@@ -1,61 +1,115 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRightSmallIcon } from "@/components/icons/design-icons";
-import { SectionIntro } from "@/components/site/section-intro";
+import { useState } from "react";
+import { ArrowRightIcon } from "@/components/icons/design-icons";
+import { Heading, SectionLabel } from "@/components/marketing/heading";
+import { RailArrows } from "@/components/marketing/rail-arrows";
+import { buttonClassName } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { cn } from "@/lib/cn";
 
-const IMAGES = ["/media/site/home/service-airport.jpg", "/media/site/home/service-hourly.jpg", "/media/site/home/service-business.jpg"];
-
 interface ServicesShowcaseProps {
-  copy: Dictionary["site"]["home"]["services"];
-  /** Where each card leads, in the order of `copy.items`. */
+  copy: Dictionary["site"]["home"]["service"];
+  labels: { previous: string; next: string };
+  /** One link per card, in order. */
   hrefs: string[];
 }
 
-/** "Our service": three numbered photo cards, the middle one set lower, as in the design. */
-export function ServicesShowcase({ copy, hrefs }: ServicesShowcaseProps) {
+const IMAGES = ["/media/v2/home/service-tours.jpg", "/media/v2/home/service-airport.jpg", "/media/v2/home/service-hourly.jpg"];
+/* The cards sit at slightly different heights on desktop, as designed. */
+const OFFSETS = ["lg:mt-0", "lg:mt-[2.6875rem]", "lg:-mt-[0.1875rem]"];
+
+/**
+ * "Our Service": three numbered cards. The selected card turns ink with its
+ * description and button; the others show a photo, title and a round arrow.
+ * Hovering (or the arrows) changes the selection; phones show one card at a time.
+ */
+export function ServicesShowcase({ copy, labels, hrefs }: ServicesShowcaseProps) {
+  const [active, setActive] = useState(0);
+  const last = copy.items.length - 1;
+
   return (
-    <section className="section-band bg-cream xl:pb-[4.375rem]">
-      <div className="site-shell flex flex-col gap-7 xl:gap-14">
-        <SectionIntro badge={copy.badge} lead={copy.lead} accent={copy.accent} />
-        <ol className="grid gap-10 md:grid-cols-3 md:gap-6">
-          {copy.items.map((item, index) => (
-            <li key={item.title} className={cn("relative pt-10 xl:pt-[3.9375rem]", index === 1 && "md:mt-24")}>
-              <span
-                aria-hidden="true"
-                className="absolute end-0 top-0 text-[3.25rem] leading-[1.2] font-extrabold tracking-[-0.03em] text-[#dac7b7] opacity-80 xl:end-3 xl:text-[5rem]"
-              >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <Link href={hrefs[index] ?? "#"} className="group relative flex flex-col gap-4">
-                <div className="relative aspect-[350/298] overflow-hidden rounded-xl bg-white xl:aspect-[424/373]">
-                  <Image
-                    src={IMAGES[index % IMAGES.length]}
-                    alt={item.alt}
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.1)_6%,rgba(0,0,0,0)_54%,rgba(0,0,0,0.25)_100%)]"
-                  />
-                </div>
-                <div className="flex flex-col gap-2 pe-3">
-                  <p className="text-xs leading-[1.2] font-medium tracking-[-0.03em] text-amber-text xl:text-[0.9375rem]">{item.label}</p>
-                  <h3 className="flex items-center gap-3 font-display text-xl leading-[1.2] font-semibold tracking-[-0.015em] text-ink xl:text-2xl">
-                    <span>{item.title}</span>
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-amber-text text-white transition-transform group-hover:translate-x-0.5 xl:size-8 rtl:group-hover:-translate-x-0.5">
-                      <ArrowRightSmallIcon className="size-4 rtl:-scale-x-100" />
-                    </span>
-                  </h3>
-                  <p className="text-sm leading-[1.6] tracking-[-0.01em] text-muted-text xl:text-[0.9375rem]">{item.copy}</p>
-                </div>
-              </Link>
-            </li>
+    <section className="bg-sand-grain py-14 xl:py-[4.6875rem]">
+      <div className="site-shell flex flex-col gap-10 xl:gap-12">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <div className="flex flex-col gap-3">
+            <SectionLabel className="normal-case">{copy.label}</SectionLabel>
+            <Heading lead={copy.lead} accent={copy.accent} stacked />
+          </div>
+          <p className="text-[0.9375rem] leading-[1.6] text-stone-text lg:max-w-[33rem] lg:pb-3 xl:text-base">{copy.body}</p>
+        </div>
+
+        <ul className="flex flex-col gap-3 border-t border-tag-border pt-6 text-sm font-semibold text-stone-text uppercase sm:flex-row sm:gap-0 lg:pt-8 [&>li]:sm:flex-1">
+          {copy.stats.map((stat) => (
+            <li key={stat}>{stat}</li>
           ))}
-        </ol>
+        </ul>
+
+        <div className="grid lg:grid-cols-3 lg:items-start lg:gap-6">
+          {copy.items.map((item, index) => {
+            const selected = index === active;
+            return (
+              <article
+                key={item.label}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setActive(index);
+                }}
+                className={cn("relative pt-8 lg:pt-11", OFFSETS[index], !selected && "hidden lg:block")}
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute end-6 top-0 font-display text-[4.5rem] leading-none font-semibold text-[#e0d5c4] lg:text-[5.5rem]"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div
+                  className={cn(
+                    "relative overflow-hidden rounded-[1.25rem] transition-colors duration-500",
+                    selected ? "bg-char" : "bg-transparent",
+                  )}
+                >
+                  <div className={cn("relative overflow-hidden rounded-[1.25rem] transition-[aspect-ratio] duration-500", selected ? "aspect-[425/300]" : "aspect-[425/326]")}>
+                    <Image src={IMAGES[index]} alt={item.alt} fill sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover" />
+                    {selected && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-b from-transparent to-char" />}
+                  </div>
+                  <div className={cn("flex flex-col gap-3", selected ? "px-6 pt-1 pb-7" : "pt-5")}>
+                    <p className={cn("text-[0.9375rem] font-medium", selected ? "text-[#f6e3c5]" : "text-amber-text")}>{item.label}</p>
+                    <h3 className={cn("flex items-center gap-3 font-display text-2xl leading-[1.15] font-medium", selected ? "text-white" : "text-char")}>
+                      {item.title}
+                      {!selected && (
+                        <Link
+                          href={hrefs[index]}
+                          aria-label={item.cta}
+                          className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-text text-white transition-transform hover:translate-x-0.5"
+                        >
+                          <ArrowRightIcon className="size-3.5 rtl:-scale-x-100" />
+                        </Link>
+                      )}
+                    </h3>
+                    <p className={cn("text-[0.9375rem] leading-[1.55]", selected ? "text-[#e8e1d6]" : "text-stone-text")}>{item.copy}</p>
+                    {selected && (
+                      <Link href={hrefs[index]} className={buttonClassName({}, "mt-3 w-fit")}>
+                        {item.cta}
+                        <ArrowRightIcon className="rtl:-scale-x-100" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <RailArrows
+          labels={labels}
+          className="justify-center"
+          canPrevious={active > 0}
+          canNext={active < last}
+          onPrevious={() => setActive(active - 1)}
+          onNext={() => setActive(active + 1)}
+        />
       </div>
     </section>
   );

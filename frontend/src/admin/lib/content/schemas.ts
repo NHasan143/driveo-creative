@@ -18,3 +18,17 @@ export const slugSchema = z
 export const statusSchema = z.enum(["published", "draft"]);
 
 export const imageSchema = z.string().min(1, "Please add a photo.");
+
+/** The `seo` block shared by pages and tours. Every field is optional: empty ones fall back on the website. */
+export const seoMetaSchema = z.object({
+  title: localized(70, { optional: true }),
+  description: localized(170, { optional: true }),
+  focusKeyword: localized(60, { optional: true }),
+  ogImage: z.string(),
+  ogImageAlt: localized(125, { optional: true }),
+  canonical: z
+    .string()
+    .trim()
+    .refine((value) => !value || /^https:\/\/\S+$/.test(value), "Use a full https:// address, or leave it empty."),
+  noindex: z.boolean(),
+});

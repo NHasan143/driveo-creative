@@ -2,31 +2,15 @@ import { serviceMedia, SERVICE_SLUGS } from "@/config/services";
 import { siteConfig } from "@/config/site";
 import { CITIES, FLEET_VEHICLES, getVehicleCapacity, SERVICE_TYPES, type ServiceType } from "@/domain/booking";
 import { fleetMedia } from "@/features/fleet/fleet-media";
-import { ar } from "@/i18n/dictionaries/ar";
-import { bg } from "@/i18n/dictionaries/bg";
-import { en, type Dictionary } from "@/i18n/dictionaries/en";
-import { fr } from "@/i18n/dictionaries/fr";
-import { LOCALES, type ContentSnapshot, type LocalizedText, type ServiceIcon } from "./types";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { loc, locList, SEEDED_AT } from "./seed-helpers";
+import { seedFaqs, seedPages, seedTours } from "./seed-site";
+import type { ContentSnapshot, ServiceIcon } from "./types";
 
 /**
  * The admin's starting content, built from the website's own dictionaries and
  * config, so it always opens with the live copy in all four languages.
  */
-
-const DICTIONARIES: Record<(typeof LOCALES)[number], Dictionary> = { en, fr, bg, ar };
-const SEEDED_AT = "2026-10-25T00:00:00.000Z";
-
-/** Reads the same value from every dictionary. */
-function loc(get: (dictionary: Dictionary) => string): LocalizedText {
-  return Object.fromEntries(LOCALES.map((locale) => [locale, get(DICTIONARIES[locale])])) as LocalizedText;
-}
-
-/** Zips a list that exists in every dictionary into one entry per item. */
-function locList<T, R>(get: (dictionary: Dictionary) => readonly T[], map: (pick: (field: (item: T) => string) => LocalizedText) => R): R[] {
-  return get(en).map((_, index) =>
-    map((field) => loc((dictionary) => field(get(dictionary)[index]))),
-  );
-}
 
 const SERVICE_ICONS: Record<ServiceType, ServiceIcon> = {
   airport_transfer: "plane",
@@ -88,6 +72,10 @@ export const seed: ContentSnapshot = {
     name: loc((d) => d.cities.names[key]),
     serviceIds: [...SERVICE_TYPES],
   })),
+
+  pages: seedPages,
+  tours: seedTours,
+  faqs: seedFaqs,
 
   settings: {
     companyName: siteConfig.legalName,

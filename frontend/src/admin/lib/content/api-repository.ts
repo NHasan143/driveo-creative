@@ -1,5 +1,5 @@
 import { adminRequest, NotFoundError } from "@/admin/lib/admin-api";
-import type { CollectionItem, CollectionName, ContentRepository, Draft } from "./repository";
+import { API_PENDING_COLLECTIONS, ApiPendingError, type CollectionItem, type CollectionName, type ContentRepository, type Draft } from "./repository";
 import type { ContentSnapshot } from "./types";
 
 /**
@@ -15,7 +15,10 @@ import type { ContentSnapshot } from "./types";
  *   /v1/content/images/                              POST multipart `file` → { url }
  */
 
-const base = (collection: CollectionName) => `/v1/content/${collection}/`;
+const base = (collection: CollectionName) => {
+  if (API_PENDING_COLLECTIONS.includes(collection)) throw new ApiPendingError(collection);
+  return `/v1/content/${collection}/`;
+};
 const item = (collection: CollectionName, id: string) => `${base(collection)}${encodeURIComponent(id)}/`;
 
 /** Photos picked in the form are data URLs until saved; the API stores them in object storage first. */
@@ -65,7 +68,9 @@ export const apiRepository: ContentRepository = {
     await adminRequest(`${base(collection)}reorder/`, { method: "POST", body: { ids } });
   },
 
-  snapshot() {
-    return adminRequest<ContentSnapshot>("/v1/content/snapshot/");
+  async snapshot() {
+    // Pages, tours and FAQs aren't served by the API yet.
+    const snapshot = await adminRequest<Partial<ContentSnapshot>>("/v1/content/snapshot/");
+    return { pages: [], tours: [], faqs: [], ...snapshot } as ContentSnapshot;
   },
 };

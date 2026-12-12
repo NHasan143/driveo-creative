@@ -36,6 +36,10 @@ interface EditorShellProps<T extends FieldValues> {
   noun: string;
   onDelete?: () => Promise<void>;
   deleteWarning?: ReactNode;
+  /** Extra cards at the top of the side column, e.g. the live SEO checks. */
+  asideTop?: ReactNode;
+  /** Called with the first invalid field's path, e.g. to switch to the tab that holds it. */
+  onInvalid?: (path: string) => void;
   children: ReactNode;
 }
 
@@ -68,6 +72,8 @@ export function EditorShell<T extends FieldValues>({
   noun,
   onDelete,
   deleteWarning,
+  asideTop,
+  onInvalid,
   children,
 }: EditorShellProps<T>) {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
@@ -82,6 +88,7 @@ export function EditorShell<T extends FieldValues>({
     const path = firstErrorPath(errors);
     const errorLocale = LOCALES.find((code) => path?.endsWith(`.${code}`));
     if (errorLocale && errorLocale !== locale) setLocale(errorLocale);
+    if (path) onInvalid?.(path);
     toast.error("Please check the highlighted fields", {
       description: errorLocale ? `Missing or invalid ${LOCALE_LABELS[errorLocale]} text.` : undefined,
     });
@@ -127,6 +134,7 @@ export function EditorShell<T extends FieldValues>({
             <div className="grid gap-6">{children}</div>
 
             <aside className="grid gap-6 xl:sticky xl:top-20">
+              {asideTop}
               <Card>
                 <CardHeader title="Publishing" />
                 <CardBody className="gap-4">
@@ -222,7 +230,7 @@ export function EditorShell<T extends FieldValues>({
         </FormLocaleProvider>
 
         {/* Phones and tablets: actions stay within thumb reach. */}
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur-md lg:start-64 xl:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur-md lg:start-[248px] xl:hidden">
           <span className="text-xs font-medium text-muted-foreground">
             {isDirty ? "You have unsaved changes" : isNew ? `New ${noun}` : "All changes saved"}
           </span>

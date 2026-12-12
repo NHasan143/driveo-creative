@@ -32,6 +32,12 @@ async function load(): Promise<ContentSnapshot> {
     service.priceUnit ??= "trip";
     service.prices ??= [];
   });
+  // Content saved before the admin managed pages, tours and FAQs.
+  if (stored) {
+    stored.pages ??= clone(seed.pages);
+    stored.tours ??= clone(seed.tours);
+    stored.faqs ??= clone(seed.faqs);
+  }
   cache = stored ?? clone(seed);
   return cache;
 }
@@ -68,6 +74,10 @@ function detach(content: ContentSnapshot, collection: CollectionName, id: string
       vehicleIds: service.vehicleIds.filter((vehicleId) => vehicleId !== id),
       prices: service.prices.filter((price) => price.vehicleId !== id),
     }));
+  }
+  if (collection === "pages") {
+    const page = content.pages.find((entry) => entry.id === id);
+    if (page) content.faqs = content.faqs.map((faq) => ({ ...faq, pageKeys: faq.pageKeys.filter((key) => key !== page.slug) }));
   }
   if (collection === "cities") {
     content.services = content.services.map((service) => ({

@@ -7,7 +7,8 @@ import { Suspense, type ReactNode } from "react";
 import { Button } from "@/admin/components/ui/button";
 import { Card, EmptyState, Skeleton } from "@/admin/components/ui/primitives";
 import { useItem } from "@/admin/lib/content/hooks";
-import type { CollectionItem, CollectionName } from "@/admin/lib/content/repository";
+import { ApiPendingError, type CollectionItem, type CollectionName } from "@/admin/lib/content/repository";
+import { ApiPendingNotice } from "./api-pending";
 
 interface ItemLoaderProps<C extends CollectionName> {
   collection: C;
@@ -44,8 +45,9 @@ export function ItemLoader<C extends CollectionName>(props: ItemLoaderProps<C>) 
 
 function ItemLoaderContent<C extends CollectionName>({ collection, noun, backHref, children }: ItemLoaderProps<C>) {
   const { id } = useParams<{ id: string }>();
-  const { data, isPending } = useItem(collection, id);
+  const { data, isPending, error } = useItem(collection, id);
 
+  if (error instanceof ApiPendingError) return <ApiPendingNotice what={`${noun.charAt(0).toUpperCase()}${noun.slice(1)}s`} />;
   if (isPending) {
     return <LoadingState noun={noun} />;
   }

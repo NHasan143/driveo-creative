@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { FleetSection } from "@/features/fleet/fleet-section";
-import { AssuranceSection } from "@/features/home/assurance-section";
-import { CitiesSection } from "@/features/home/cities-section";
-import { HeroSection } from "@/features/home/hero/hero-section";
-import { ProcessSection } from "@/features/home/process-section";
-import { ServicesSection } from "@/features/home/services-section";
-import { TestimonialSection } from "@/features/home/testimonial-section";
-import { QuoteSection } from "@/features/quote";
+import { CtaSection, TravellingStrip } from "@/components/marketing/cta-section";
+import { ReviewsSection } from "@/components/marketing/reviews-section";
+import { servicePath } from "@/config/services";
+import { ExperienceSection } from "@/features/home/experience-section";
+import { HeroSection } from "@/features/home/hero-section";
+import { RoadSection } from "@/features/home/road-section";
+import { ServicesShowcase } from "@/features/home/services-showcase";
+import { WhySection } from "@/features/home/why-section";
+import { localePath } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { LocalBusinessJsonLd } from "@/lib/seo/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -20,23 +21,27 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const locale = await getLocale();
   const t = await getDictionary(locale);
+  const { home } = t.site;
 
   return (
-    <main className="min-h-screen overflow-hidden bg-background text-foreground">
+    <main className="min-h-screen bg-background text-foreground">
       <LocalBusinessJsonLd locale={locale} description={t.meta.description} cityNames={t.cities.names} />
-      <HeroSection hero={t.hero} cityNames={t.cities.names} />
-      <AssuranceSection items={t.assurance} />
-      <ServicesSection
-        locale={locale}
-        services={t.services}
-        more={t.pages.links.services}
-        viewDetails={t.pages.serviceDetail.viewDetails}
+      <HeroSection locale={locale} hero={home.hero} booking={t.site.booking} />
+      <TravellingStrip copy={t.site.travelling} />
+      <ServicesShowcase
+        copy={home.service}
+        labels={t.site.carousel}
+        hrefs={[
+          localePath(locale, "/tours"),
+          localePath(locale, servicePath("airport_transfer")),
+          localePath(locale, servicePath("hourly_hire")),
+        ]}
       />
-      <FleetSection locale={locale} fleet={t.fleet} more={t.pages.links.fleet} />
-      <CitiesSection locale={locale} cities={t.cities} more={t.pages.links.cities} />
-      <ProcessSection locale={locale} process={t.process} more={t.pages.links.process} />
-      <QuoteSection locale={locale} quote={t.quote} cityNames={t.cities.names} />
-      <TestimonialSection testimonial={t.testimonial} />
+      <WhySection copy={home.why} />
+      <ExperienceSection copy={home.experience} />
+      <RoadSection locale={locale} copy={home.road} labels={t.site.carousel} />
+      <ReviewsSection copy={t.site.reviews} labels={t.site.carousel} />
+      <CtaSection locale={locale} copy={t.site.cta} />
     </main>
   );
 }

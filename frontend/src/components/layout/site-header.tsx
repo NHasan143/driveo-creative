@@ -1,64 +1,93 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/brand/brand-mark";
-import { ButtonLink } from "@/components/ui/button";
-import { siteConfig } from "@/config/site";
+import { BrandLogo } from "@/components/brand/brand-logo";
+import { ANCHORS } from "@/config/navigation";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import type { NavService } from "@/lib/content/site-services";
+import { HeaderCta } from "./header-cta";
+import { HeaderFrame } from "./header-frame";
 import { LanguageSwitcher } from "./language-switcher";
-import { MainNav } from "./main-nav";
+import { MobileMenu, type MobileMenuLinks } from "./mobile-menu";
+import { NavDropdown } from "./nav-dropdown";
 
 interface SiteHeaderProps {
   locale: Locale;
   nav: Dictionary["nav"];
-  services: Dictionary["services"]["items"];
-  allServices: string;
+  site: Dictionary["site"]["nav"];
+  services: NavService[];
 }
 
-export function SiteHeader({ locale, nav, services, allServices }: SiteHeaderProps) {
+const linkClass =
+  "inline-flex min-h-11 items-center text-[0.9375rem] leading-[1.2] font-medium whitespace-nowrap transition-opacity hover:opacity-70";
+
+/** Logo, the design's five menu items (xl and up), language, Sign In and Book Now; a menu below xl. */
+export function SiteHeader({ locale, nav, site, services }: SiteHeaderProps) {
+  const href = (path: string) => localePath(locale, path);
+  const links: MobileMenuLinks = {
+    tours: {
+      label: site.chauffeurTours,
+      badge: site.newBadge,
+      items: [
+        { href: href("/tours/national"), label: site.nationalTours },
+        { href: href("/tours/international"), label: site.internationalTours },
+        { href: `${href("/tours")}#design`, label: site.designYourOwn },
+      ],
+      footer: { href: href("/tours"), label: site.allTours },
+    },
+    services: {
+      label: site.ourServices,
+      items: services.map((service) => ({ href: href(service.path), label: service.title, icon: service.icon })),
+      footer: { href: href("/services"), label: site.allServices },
+    },
+    business: {
+      label: site.forBusiness,
+      items: site.businessMenu.map((item) => ({ href: `${href("/business")}#${item.hash}`, label: item.label })),
+      footer: { href: href("/business"), label: site.forBusiness },
+    },
+    chauffeurs: { href: href("/chauffeurs"), label: site.forChauffeurs },
+    help: { href: href("/help"), label: site.help },
+    more: [
+      { href: href("/fleet"), label: site.fleet },
+      { href: href("/about"), label: site.about },
+      { href: `#${ANCHORS.contact}`, label: site.contactUs },
+    ],
+  };
+
   return (
-    <header className="absolute inset-x-0 top-0 z-50 border-b border-border/60 bg-background/45 backdrop-blur-md">
-      <div className="site-shell flex h-20 items-center justify-between gap-3">
-        <Link href={localePath(locale)} className="flex min-w-0 items-center gap-3" aria-label={nav.home}>
-          <BrandMark priority />
-          {/* Phones show the logo alone; the buttons need the room and the link has an aria-label. */}
-          <span className="hidden max-w-64 font-mono text-[0.68rem] leading-tight font-bold tracking-[0.18em] uppercase sm:line-clamp-2">
-            {siteConfig.legalName}
-          </span>
+    <HeaderFrame>
+      <div className="site-shell flex h-[var(--header-height)] items-center gap-4 xl:gap-8">
+        <Link href={href("/")} className="flex shrink-0 items-center" aria-label={nav.home}>
+          <BrandLogo tone="light" tagline={site.exclusive} priority className="hidden group-data-[overlay]/header:block" />
+          <BrandLogo tone="dark" tagline={site.exclusive} priority className="group-data-[overlay]/header:hidden" />
         </Link>
 
-        <MainNav
-          locale={locale}
-          nav={nav}
-          services={services}
-          allServices={allServices}
-          className="hidden shrink-0 items-center gap-8 xl:flex"
-        />
+        <nav aria-label={nav.main} className="mx-auto hidden items-center gap-6 xl:flex">
+          <NavDropdown
+            label={links.tours.label}
+            badge={links.tours.badge}
+            items={links.tours.items}
+            footer={links.tours.footer}
+            className={`${linkClass} font-semibold text-gold-deep group-data-[overlay]/header:text-gold`}
+          />
+          <NavDropdown label={links.services.label} items={links.services.items} footer={links.services.footer} className={linkClass} />
+          <NavDropdown label={links.business.label} items={links.business.items} footer={links.business.footer} className={linkClass} />
+          <Link href={links.chauffeurs.href} className={linkClass}>
+            {links.chauffeurs.label}
+          </Link>
+          <Link href={links.help.href} className={linkClass}>
+            {links.help.label}
+          </Link>
+        </nav>
 
-        {/* The language switcher and quote button share one size so they read as a pair. */}
-        <div className="flex shrink-0 items-center gap-2">
-          <LanguageSwitcher locale={locale} label={nav.language} />
-          {/* Every page ends with the quote form, so this anchor always resolves. */}
-          <ButtonLink href="#quote" size="compact">
-            {nav.quote} <span aria-hidden="true">↘</span>
-          </ButtonLink>
+        <div className="ms-auto flex shrink-0 items-center gap-3 xl:ms-0 xl:gap-4">
+          <div className="hidden items-center gap-4 xl:flex">
+            <LanguageSwitcher locale={locale} label={nav.language} />
+            <span aria-hidden="true" className="h-3.5 w-px bg-current opacity-60" />
+          </div>
+          <HeaderCta locale={locale} signIn={site.signIn} bookNow={site.bookNow} account={nav.account} compact />
+          <MobileMenu locale={locale} nav={nav} site={site} links={links} />
         </div>
       </div>
-
-      {/*
-        Below xl (1280px) the page links move to a slim second row instead of a hamburger menu;
-        between 1024 and 1279px there isn't room for them beside the buttons in French or Bulgarian.
-        It must stay a single line: the hero padding assumes this header height, and the
-        row can't scroll sideways because that would clip the Services dropdown. On phones
-        the type and spacing scale with the viewport so even Bulgarian fits at 320px.
-      */}
-      <MainNav
-        locale={locale}
-        nav={nav}
-        services={services}
-        allServices={allServices}
-        className="site-shell flex min-h-11 flex-nowrap items-center justify-between gap-x-2 border-t border-border/60 sm:justify-start sm:gap-x-6 xl:hidden"
-        linkClassName="shrink-0 whitespace-nowrap text-[clamp(0.55rem,2.6vw,0.6rem)] tracking-[0.08em] sm:tracking-[0.2em]"
-      />
-    </header>
+    </HeaderFrame>
   );
 }

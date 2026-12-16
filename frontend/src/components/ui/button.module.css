@@ -1,79 +1,120 @@
-.base {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  min-height: 2.7rem;
-  padding: 0.7rem 1.2rem;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    transform 0.25s,
-    background 0.25s,
-    border-color 0.25s,
-    color 0.25s;
-}
+/* Pill buttons from the design: 44px tall, Inter Medium 15px. */
+/* In the components layer so Tailwind utilities (e.g. `hidden`, `xl:inline-flex`) can override it. */
+@layer components {
+  .base {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      transform 0.25s,
+      filter 0.25s,
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s;
+  }
 
-.base:hover {
-  transform: translateY(-2px);
-}
+  .base:hover {
+    transform: translateY(-1px);
+  }
 
-.base:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-  transform: none;
-}
+  .base:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+  }
 
-.base svg {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-}
+  .base svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
 
-.primary {
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
+  /* Flat gold with ink text: the main call to action (design V2). */
+  .primary {
+    background: var(--gold);
+    color: var(--char);
+  }
 
-.secondary {
-  border: 1px solid color-mix(in oklab, var(--foreground) 25%, transparent);
-  background: color-mix(in oklab, var(--background) 65%, transparent);
-  color: var(--foreground);
-  backdrop-filter: blur(10px);
-}
+  .primary:hover {
+    background: #f7c45c;
+  }
 
-.primary:hover,
-.secondary:hover {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
+  /* Ink pill with white text. */
+  .dark {
+    background: var(--ink);
+    color: #ffffff;
+  }
 
-.lg {
-  min-height: 3.35rem;
-  padding-inline: 1.65rem;
-}
+  .dark:hover {
+    background: #2a251e;
+  }
 
-/* Header size: matches the language switcher's height, type and tracking exactly. */
-.compact {
-  gap: 0.5rem;
-  min-height: 2.45rem;
-  padding: 0.45rem 1rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-}
+  /* White pill with ink text, for dark backgrounds. */
+  .light {
+    background: #ffffff;
+    color: var(--ink);
+  }
 
-@media (width <= 639px) {
+  .light:hover {
+    background: var(--cream);
+  }
+
+  /* Outlined pill on light backgrounds. */
+  .secondary {
+    border-color: var(--char);
+    background: transparent;
+    color: var(--char);
+  }
+
+  .secondary:hover {
+    background: var(--char);
+    color: #ffffff;
+  }
+
+  /* Outlined pill on photographs. */
+  .ghost {
+    border-color: #ffffff;
+    background: transparent;
+    color: #ffffff;
+  }
+
+  .ghost:hover {
+    background: #ffffff;
+    color: var(--char);
+  }
+
+  .lg {
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+  }
+
+  /* Header size on phones: 36px tall, 12px text. */
   .compact {
-    padding-inline: 0.8rem;
-    font-size: 0.58rem;
-    letter-spacing: 0.08em;
+    white-space: nowrap;
+    min-height: 2.25rem;
+    padding: 0.5rem 0.9375rem;
+    font-size: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  @media (width >= 1280px) {
+    .compact {
+      min-height: 2.75rem;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.9375rem;
+      letter-spacing: -0.03em;
+    }
   }
 }

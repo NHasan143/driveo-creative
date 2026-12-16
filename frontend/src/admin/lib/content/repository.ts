@@ -1,11 +1,25 @@
-import type { City, ContentSnapshot, Service, Vehicle } from "./types";
+import type { City, ContentSnapshot, Faq, Service, SitePage, Tour, Vehicle } from "./types";
 
-export type CollectionName = "services" | "vehicles" | "cities";
+export type CollectionName = "services" | "vehicles" | "cities" | "pages" | "tours" | "faqs";
 
 export interface CollectionItem {
   services: Service;
   vehicles: Vehicle;
   cities: City;
+  pages: SitePage;
+  tours: Tour;
+  faqs: Faq;
+}
+
+/** Collections added with the admin redesign. The Django API doesn't serve them yet. */
+export const API_PENDING_COLLECTIONS: readonly CollectionName[] = ["pages", "tours", "faqs"];
+
+/** Raised by the API repository for collections the backend doesn't have yet. */
+export class ApiPendingError extends Error {
+  constructor(readonly collection: CollectionName) {
+    super(`The Driveo API doesn't manage ${collection} yet.`);
+    this.name = "ApiPendingError";
+  }
 }
 
 /** Fields the server owns; forms never send them. */

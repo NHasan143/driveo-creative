@@ -5,8 +5,10 @@ import {
   ArrowRight,
   CarFront,
   CheckCircle2,
+  Map,
   MapPin,
   Plus,
+  Signpost,
   Pencil,
   Sparkles,
   type LucideIcon,
@@ -16,6 +18,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/admin/components/ui/button";
 import { Skeleton } from "@/admin/components/ui/primitives";
 import { orderDashboardFleet } from "./dashboard-fleet";
+import { DashboardSeo } from "./dashboard-seo";
 import { OriginalContentCard } from "./original-content";
 import { coverageOf, emptyCoverage, percent } from "@/admin/lib/content/completeness";
 import { useCollection } from "@/admin/lib/content/hooks";
@@ -185,6 +188,7 @@ export function Dashboard() {
           </section>
         </div>
         <div className={styles.sideColumn}>
+          <DashboardSeo />
           <section aria-labelledby="actions-title" className={styles.actions}>
             <div className={styles.sectionHeading}>
               <h2 id="actions-title">Quick actions</h2>
@@ -194,6 +198,8 @@ export function Dashboard() {
                 { href: "/admin/services/new", label: "Add a service", icon: Sparkles },
                 { href: "/admin/fleet/new", label: "Add a vehicle class", icon: CarFront },
                 { href: "/admin/cities/new", label: "Add a city", icon: MapPin },
+                { href: "/admin/tours/new", label: "Add a tour", icon: Map },
+                { href: "/admin/seo/redirects?new=1", label: "Add a redirect", icon: Signpost },
               ].map(({ href, label, icon: Icon }) => (
                 <Link key={href} href={href} className={styles.actionLink}>
                   <Icon aria-hidden="true" className="size-4 shrink-0" />

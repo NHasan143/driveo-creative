@@ -11,7 +11,8 @@ import { Input, Select } from "@/admin/components/ui/input";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/admin/components/ui/menu";
 import { Badge, Card, EmptyState, Skeleton } from "@/admin/components/ui/primitives";
 import { useCollection, useRemoveItem, useReorder, useSaveItem } from "@/admin/lib/content/hooks";
-import type { CollectionItem, CollectionName, Draft } from "@/admin/lib/content/repository";
+import { ApiPendingError, type CollectionItem, type CollectionName, type Draft } from "@/admin/lib/content/repository";
+import { ApiPendingNotice } from "./api-pending";
 import { formatRelative } from "@/admin/lib/format";
 import { TranslationDots } from "./translation-dots";
 
@@ -33,6 +34,8 @@ interface CollectionListProps<C extends CollectionName> {
   deleteWarning?: (item: CollectionItem[C]) => ReactNode;
   /** Builds the copy saved by "Duplicate". */
   duplicate: (item: CollectionItem[C]) => Draft<CollectionItem[C]>;
+  /** Extra filter set outside the list, e.g. the FAQ page picker. Turns off reordering. */
+  filter?: (item: CollectionItem[C]) => boolean;
 }
 
 type StatusFilter = "all" | "published" | "draft";
@@ -49,9 +52,10 @@ export function CollectionList<C extends CollectionName>({
   displayName,
   deleteWarning,
   duplicate,
+  filter,
 }: CollectionListProps<C>) {
   const router = useRouter();
-  const { data: items, isPending, isError, refetch } = useCollection(collection);
+  const { data: items, isPending, isError, error, refetch } = useCollection(collection);
   const save = useSaveItem(collection);
   const remove = useRemoveItem(collection);
   const reorder = useReorder(collection);
@@ -63,12 +67,14 @@ export function CollectionList<C extends CollectionName>({
     const needle = query.trim().toLowerCase();
     return (items ?? []).filter(
       (item) =>
-        (status === "all" || item.status === status) && (!needle || searchText(item).toLowerCase().includes(needle)),
+        (status === "all" || item.status === status) &&
+        (!filter || filter(item)) &&
+        (!needle || searchText(item).toLowerCase().includes(needle)),
     );
-  }, [items, query, status, searchText]);
+  }, [items, query, status, searchText, filter]);
 
   // Reordering only makes sense on the full, unfiltered list.
-  const canReorder = !query && status === "all";
+  const canReorder = !query && status === "all" && !filter;
 
   async function move(index: number, direction: -1 | 1) {
     if (!items) return;
@@ -91,6 +97,8 @@ export function CollectionList<C extends CollectionName>({
   }
 
   const publishedCount = items?.filter((item) => item.status === "published").length ?? 0;
+
+  if (error instanceof ApiPendingError) return <ApiPendingNotice what={`${noun.charAt(0).toUpperCase()}${noun.slice(1)}s`} />;
 
   return (
     <>

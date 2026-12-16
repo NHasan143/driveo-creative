@@ -127,13 +127,105 @@ export interface SiteSettings {
   updatedAt: string;
 }
 
+/**
+ * How a page appears in search results and when shared. Empty title or
+ * description fall back to the page's own heading and summary on the website.
+ */
+export interface SeoMeta {
+  title: LocalizedText;
+  description: LocalizedText;
+  /** The search phrase this page should rank for. Only used by the admin's SEO checks. */
+  focusKeyword: LocalizedText;
+  /** Image shown when the page is shared (Open Graph / Twitter). Falls back to the hero photo. */
+  ogImage: string;
+  ogImageAlt: LocalizedText;
+  /** Full URL of the preferred version of this page; empty means the page itself. */
+  canonical: string;
+  /** Hide this page from search engines (robots noindex) and the sitemap. */
+  noindex: boolean;
+}
+
+/** Sections the website's fixed pages belong to, for grouping in the admin. */
+export const PAGE_GROUPS = ["main", "tours", "company", "help", "legal"] as const;
+export type PageGroup = (typeof PAGE_GROUPS)[number];
+
+export const PAGE_GROUP_LABELS: Record<PageGroup, string> = {
+  main: "Main pages",
+  tours: "Chauffeur Tours",
+  company: "Company",
+  help: "Help",
+  legal: "Legal",
+};
+
+/**
+ * A page whose layout is built into the website (Home, Tours, About…). Its
+ * heading, photo and SEO are editable; its structure is not. The slug is the
+ * page's stable key, e.g. `home` or `tours-national`.
+ */
+export interface SitePage extends Entity {
+  /** Admin-facing name, e.g. "National Tours". */
+  name: string;
+  /** Public path without the language, e.g. `/tours/national`. */
+  path: string;
+  group: PageGroup;
+  hero: {
+    title: LocalizedText;
+    subtitle: LocalizedText;
+    image: string;
+    imageAlt: LocalizedText;
+  };
+  seo: SeoMeta;
+}
+
+export const TOUR_CATEGORIES = ["national", "international"] as const;
+export type TourCategory = (typeof TOUR_CATEGORIES)[number];
+
+export const TOUR_CATEGORY_LABELS: Record<TourCategory, string> = {
+  national: "National (United Kingdom)",
+  international: "International (from London)",
+};
+
+export interface Tour extends Entity {
+  category: TourCategory;
+  /** e.g. "Full Day", "3 to 4 days". */
+  duration: LocalizedText;
+  title: LocalizedText;
+  tagline: LocalizedText;
+  body: LocalizedText;
+  image: string;
+  imageAlt: LocalizedText;
+  seo: SeoMeta;
+}
+
+export interface Faq extends Entity {
+  question: LocalizedText;
+  answer: LocalizedText;
+  /** Page slugs (SitePage keys or service slugs) where this question is shown. */
+  pageKeys: string[];
+}
+
 export interface ContentSnapshot {
   services: Service[];
   vehicles: Vehicle[];
   cities: City[];
+  pages: SitePage[];
+  tours: Tour[];
+  faqs: Faq[];
   settings: SiteSettings;
 }
 
 export function emptyLocalized(): LocalizedText {
   return { en: "", fr: "", bg: "", ar: "" };
+}
+
+export function emptySeoMeta(): SeoMeta {
+  return {
+    title: emptyLocalized(),
+    description: emptyLocalized(),
+    focusKeyword: emptyLocalized(),
+    ogImage: "",
+    ogImageAlt: emptyLocalized(),
+    canonical: "",
+    noindex: false,
+  };
 }

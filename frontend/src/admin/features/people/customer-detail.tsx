@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Inbox } from "lucide-react";
+import { ExternalLink, Inbox, Map as MapIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import { Suspense,useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { Badge, Card, CardBody, CardHeader, EmptyState, Skeleton } from "@/admin
 import { IS_LOCAL_DEMO } from "@/admin/lib/content";
 import { formatDate, fullName, useCustomer, useSetCustomerActive, type CustomerDetail } from "@/admin/lib/people";
 import { env } from "@/config/env";
+import { formatDistance, formatDuration, RouteMap } from "@/features/maps";
 import { en } from "@/i18n/dictionaries/en";
 import { hasLocale, localeMeta } from "@/i18n/config";
 import { NeedsApi } from "./needs-api";
@@ -56,6 +57,8 @@ function CustomerLoader() {
 function CustomerView({ customer }: { customer: CustomerDetail }) {
   const setActive = useSetCustomerActive(customer.id);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // One route map at a time, opened on request.
+  const [openRoute, setOpenRoute] = useState<number | null>(null);
 
   async function toggleActive() {
     try {
@@ -139,6 +142,15 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
                       ? money.format(Number(request.total_price))
                       : `${request.total_price} ${request.currency}`}
                   </span>
+                  <button
+                    type="button"
+                    aria-expanded={openRoute === request.id}
+                    onClick={() => setOpenRoute((current) => (current === request.id ? null : request.id))}
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    <MapIcon aria-hidden="true" className="size-3.5" />
+                    {openRoute === request.id ? "Hide route" : "Route"}
+                  </button>
                   <a
                     href={djangoAdminUrl(request.id)}
                     target="_blank"
@@ -147,6 +159,28 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
                   >
                     Open <ExternalLink aria-hidden="true" className="size-3.5" />
                   </a>
+                  {request.route?.distance_meters != null && (
+                    <span className="basis-full text-xs text-muted-foreground">
+                      {request.pickup_location}
+                      {request.destination && ` → ${request.destination}`} ·{" "}
+                      {formatDistance(request.route.distance_meters, "en-GB", request.city)}
+                      {request.route.duration_seconds != null &&
+                        `, about ${formatDuration(request.route.duration_seconds, "en-GB")}`}
+                    </span>
+                  )}
+                  {openRoute === request.id && (
+                    <RouteMap
+                      className="mt-2 basis-full"
+                      route={request.route}
+                      labels={en.routeMap}
+                      locale="en"
+                      city={request.city}
+                      origin={request.pickup_location}
+                      destination={request.destination || undefined}
+                      hourly={!request.destination}
+                      height="18rem"
+                    />
+                  )}
                 </li>
               ))}
             </ul>

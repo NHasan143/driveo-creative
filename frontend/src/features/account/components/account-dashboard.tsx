@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { listMyBookings, type BookingDto } from "@/features/booking/api/bookings";
 import { manageBookingHref } from "@/features/booking/book-link";
+import { formatDistance, formatDuration, RouteMap } from "@/features/maps";
 import Link from "next/link";
 import { localeMeta, localePath, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -25,9 +26,10 @@ import { AccountField, FormMessage, SubmitButton } from "./form-parts";
 interface AccountDashboardProps {
   locale: Locale;
   t: Dictionary["account"];
+  mapLabels: Dictionary["routeMap"];
 }
 
-export function AccountDashboard({ locale, t }: AccountDashboardProps) {
+export function AccountDashboard({ locale, t, mapLabels }: AccountDashboardProps) {
   const router = useRouter();
   const { status, user } = useAccount();
 
@@ -61,7 +63,7 @@ export function AccountDashboard({ locale, t }: AccountDashboardProps) {
         <p className={styles.intro}>{t.dashboard.intro}</p>
       </header>
       <div className={styles.dashboard}>
-        <Bookings locale={locale} t={t} />
+        <Bookings locale={locale} t={t} mapLabels={mapLabels} />
         <div className="grid gap-8">
           <ProfileForm user={user} t={t} />
           <PasswordForm t={t} />
@@ -74,8 +76,10 @@ export function AccountDashboard({ locale, t }: AccountDashboardProps) {
   );
 }
 
-function Bookings({ locale, t }: { locale: Locale; t: Dictionary["account"] }) {
+function Bookings({ locale, t, mapLabels }: { locale: Locale; t: Dictionary["account"]; mapLabels: Dictionary["routeMap"] }) {
   const [bookings, setBookings] = useState<BookingDto[] | null>(null);
+  // One map at a time, opened on request: each map costs a Google Maps load.
+  const [openRoute, setOpenRoute] = useState<string | null>(null);
   const [error, setError] = useState<AccountErrorKey | null>(null);
 
   const load = useCallback(() => {
@@ -126,13 +130,41 @@ function Bookings({ locale, t }: { locale: Locale; t: Dictionary["account"] }) {
                   {booking.pickup_location}
                   {booking.destination && ` → ${booking.destination}`}
                 </span>
+                {booking.route?.distance_meters != null && (
+                  <span>
+                    {mapLabels.distance}: {formatDistance(booking.route.distance_meters, locale, booking.city)}
+                    {booking.route.duration_seconds != null && ` · ${formatDuration(booking.route.duration_seconds, locale)}`}
+                  </span>
+                )}
                 <span>
                   {t.dashboard.price}: {formatPrice(Number(booking.total_price), locale)}
                 </span>
               </div>
-              <Link className={styles.inlineLink} href={manageBookingHref(locale, booking.reference)}>
-                {t.dashboard.manage}
-              </Link>
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <Link className={styles.inlineLink} href={manageBookingHref(locale, booking.reference)}>
+                  {t.dashboard.manage}
+                </Link>
+                <button
+                  type="button"
+                  className={styles.inlineLink}
+                  aria-expanded={openRoute === booking.reference}
+                  onClick={() => setOpenRoute((current) => (current === booking.reference ? null : booking.reference))}
+                >
+                  {openRoute === booking.reference ? mapLabels.hideRoute : mapLabels.showRoute}
+                </button>
+              </div>
+              {openRoute === booking.reference && (
+                <RouteMap
+                  route={booking.route}
+                  labels={mapLabels}
+                  locale={locale}
+                  city={booking.city}
+                  origin={booking.pickup_location}
+                  destination={booking.destination || undefined}
+                  hourly={booking.price_unit === "hour"}
+                  height="14rem"
+                />
+              )}
             </li>
           ))}
         </ul>

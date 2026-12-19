@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminRequest } from "./admin-api";
+import type { RouteDto } from "@/features/maps/route";
 
 /**
  * Customers and staff accounts (backend/account/staff_views.py) and the signed-in
@@ -36,6 +37,7 @@ export interface CustomerBooking {
   destination: string;
   total_price: string;
   currency: string;
+  route: RouteDto | null;
 }
 
 export interface CustomerDetail extends Customer {

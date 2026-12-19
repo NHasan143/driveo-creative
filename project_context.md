@@ -226,7 +226,7 @@ Django admin (bookings) ─────────┘          /api/v1         
 | Path | What | State |
 | --- | --- | --- |
 | `frontend/` | Next.js website, plus the content admin at `/admin` | Built, in progress |
-| `backend/` | Django + DRF API: `core` (health, staff sign-in), `account`, `bookings`, `content` | Built, in progress |
+| `backend/` | Django + DRF API: `core` (health, staff sign-in), `account`, `bookings`, `content`, `maps` (routes, distances, places; see `backend/maps/README.md`) | Built, in progress |
 | `.github/workflows/` | Frontend CI and deploy workflows | Written; deploy paused |
 | `mobile/`, `infra/` | Capacitor apps, Compose/Nginx | Planned |
 | `driveo-creative/` | Lovable prototype | Reference only, git-ignored |
@@ -609,7 +609,7 @@ Newest first. The README has the same log for developers; keep both in sync.
 | Booking rules (cities, services, vehicles, capacity, hire hours) | `frontend/src/domain/booking.ts` and `backend/bookings/choices.py` (keep in sync) |
 | Translations | `frontend/src/i18n/dictionaries/{en,fr,bg,ar}.ts` |
 | Company contact, social links, media | `frontend/src/config/site.ts` |
-| Backend | `backend/` · settings `backend/config/settings.py` · apps `core` (health, staff sign-in), `account`, `bookings`, `content` |
+| Backend | `backend/` · settings `backend/config/settings.py` · apps `core` (health, staff sign-in), `account`, `bookings`, `content`, `maps` (routes, distances, places; see `backend/maps/README.md`) |
 | Neon services | `backend/neon.ts` (run `neon` commands from `backend/`) |
 | Local secrets | `backend/.env.local` (gitignored), template `backend/.env.example`; `frontend/.env.local`, template `frontend/.env.example` |
 | API contract | README [API contract](README.md#api-contract); booking payload in `frontend/README.md#backend-contract` |

@@ -260,9 +260,9 @@ Each app owns its environment template. Never commit real secrets.
 
 | App | Template | Key variables |
 | --- | --- | --- |
-| Website + content admin | [`frontend/.env.example`](frontend/.env.example) | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_API_MOCK`, `NEXT_PUBLIC_ADMIN_CONTENT_SOURCE` (`local` demo or `api`), `ADMIN_ENABLED` (production gate for `/admin`) |
+| Website + content admin | [`frontend/.env.example`](frontend/.env.example) | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_API_MOCK`, `NEXT_PUBLIC_ADMIN_CONTENT_SOURCE` (`local` demo or `api`), `ADMIN_ENABLED` (production gate for `/admin`), `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` and `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` (route map and address suggestions) |
 | Backend | [`backend/.env.example`](backend/.env.example) → `backend/.env.local` (Neon section filled in by `neon env pull`) | `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`; Neon: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AWS_*`; jobs: `REDIS_URL`; bookings: `BOOKING_ALERT_EMAILS`, `BOOKING_ALERT_WHATSAPP`, `BOOKING_MIN_NOTICE_HOURS`, `BOOKING_CANCEL_NOTICE_HOURS`, `BOOKINGS_RATE`;
-alerts: `SMTP_*`, `DEFAULT_FROM_EMAIL`, `TWILIO_*`, `BACKEND_BASE_URL` (also the base of content photo URLs); browser access: `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `SESSION_COOKIE_SAMESITE`, `STAFF_SIGN_IN_RATE`; accounts: `WEBSITE_BASE_URL` (links in emails), `ACCOUNT_SIGN_IN_RATE`, `ACCOUNT_REGISTER_RATE`, `PASSWORD_RESET_RATE` |
+alerts: `SMTP_*`, `DEFAULT_FROM_EMAIL`, `TWILIO_*`, `BACKEND_BASE_URL` (also the base of content photo URLs); browser access: `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `SESSION_COOKIE_SAMESITE`, `STAFF_SIGN_IN_RATE`; accounts: `WEBSITE_BASE_URL` (links in emails), `ACCOUNT_SIGN_IN_RATE`, `ACCOUNT_REGISTER_RATE`, `PASSWORD_RESET_RATE`; maps: `GOOGLE_MAPS_SERVER_KEY` (Routes + Geocoding APIs), `ROUTES_RATE` |
 
 With no API URL set, the website runs in **mock mode**: bookings get a fake `DRV-XXXXXX` reference (managing them needs the API).
 This lets you work on the frontend without the backend.
@@ -301,6 +301,7 @@ Base URL: `{API_BASE_URL}/v1/`. JSON, snake_case. Every client sends `Accept-Lan
 | `/v1/bookings/{reference}/` | `GET` · `PATCH` | Booking page (`/booking`) | The booking's owner: the signed-in customer, or anyone sending its `X-Booking-Token` |
 | `/v1/bookings/{reference}/cancel/` | `POST` | Booking page | Same access; cancels the booking |
 | `/v1/account/bookings/` | `GET` | My account | Signed in. The customer's bookings, newest first |
+| `/v1/routes/` | `POST` | Booking map | `maps` app ([guide](backend/maps/README.md)). Public, 120/hour per IP. `{origin, destination?, city?, locale?}` → `{origin, destination, distance_meters, duration_seconds, polyline}` (no destination: the pickup point only). 404 `not_found` when Google finds no road, 503 `unavailable` when `GOOGLE_MAPS_SERVER_KEY` is unset or Google is down. Bookings also carry this as `route`, worked out in the background after each booking or address change |
 
 `POST /v1/bookings/` returns `201` with the booking and its `manage_token`, the private key a guest uses to
 open it again (it is also in the customer's email link `{WEBSITE_BASE_URL}/booking?lang&ref&token`).

@@ -48,6 +48,7 @@ export default async function BookPage() {
                 bar: t.bookingBar,
                 pricing: t.pricing,
                 cityNames: t.cities.names,
+                routeMap: t.routeMap,
               }}
               prices={prices}
               vehicles={vehicles}

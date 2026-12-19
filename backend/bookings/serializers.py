@@ -8,6 +8,7 @@ from rest_framework import serializers
 
 from content.models import City, Service, Vehicle
 from content.serializers import LocalizedField
+from maps.serializers import RouteField
 
 from .choices import HIRE_HOURS_MAX, HIRE_HOURS_MIN, Locale
 from .models import Booking
@@ -145,6 +146,7 @@ class BookingSerializer(serializers.ModelSerializer):
     vehicle_name = serializers.SerializerMethodField()
     can_change = serializers.SerializerMethodField()
     change_deadline = serializers.SerializerMethodField()
+    route = RouteField()
 
     class Meta:
         model = Booking
@@ -177,6 +179,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "chauffeur_name",
             "chauffeur_phone",
             "vehicle_details",
+            "route",
             "can_change",
             "change_deadline",
             "created_at",
@@ -215,4 +218,5 @@ class BookingSerializer(serializers.ModelSerializer):
             for name in ("chauffeur_name", "chauffeur_phone", "vehicle_details"):
                 data[name] = ""
         return data
+
 

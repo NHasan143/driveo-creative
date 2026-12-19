@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { FLEET_VEHICLES, getVehicleCapacity, HIRE_HOURS, type FleetVehicle } from "@/domain/booking";
 import accountStyles from "@/features/account/components/account.module.css";
+import { AddressInput, RouteMap } from "@/features/maps";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { ApiError } from "@/lib/api/http-client";
@@ -24,6 +25,7 @@ interface ManageBookingProps {
   locale: Locale;
   t: Dictionary["manageBooking"];
   fields: Dictionary["booking"];
+  mapLabels: Dictionary["routeMap"];
 }
 
 type Problem = "notFound" | "tooLate" | "closed" | "invalid" | "failed" | "unavailable";
@@ -44,7 +46,7 @@ function nameIn(locale: Locale, names: BookingDto["service_name"], fallback: str
 }
 
 /** /booking?ref=…&token=… — view, change or cancel one booking. */
-export function ManageBooking({ locale, t, fields }: ManageBookingProps) {
+export function ManageBooking({ locale, t, fields, mapLabels }: ManageBookingProps) {
   const params = useSearchParams();
   const reference = params.get("ref") ?? "";
   const token = params.get("token");
@@ -165,6 +167,16 @@ export function ManageBooking({ locale, t, fields }: ManageBookingProps) {
             </Row>
           </dl>
           <p className={accountStyles.hint}>{t.payNote}</p>
+          <RouteMap
+            route={booking.route}
+            labels={mapLabels}
+            locale={locale}
+            city={booking.city}
+            origin={booking.pickup_location}
+            destination={booking.destination || undefined}
+            hourly={booking.price_unit === "hour"}
+            height="16rem"
+          />
           {booking.status === "confirmed" && (booking.chauffeur_name || booking.vehicle_details) && (
             <dl className={accountStyles.requestBody}>
               {booking.chauffeur_name && (
@@ -222,6 +234,8 @@ export function ManageBooking({ locale, t, fields }: ManageBookingProps) {
               booking={booking}
               t={t}
               fields={fields}
+              locale={locale}
+              suggestionsLabel={mapLabels.suggestions}
               busy={busy}
               onSubmit={onChange}
               onBack={() => setMode("view")}
@@ -246,12 +260,16 @@ interface ChangeFormProps {
   booking: BookingDto;
   t: Dictionary["manageBooking"];
   fields: Dictionary["booking"];
+  locale: Locale;
+  suggestionsLabel: string;
   busy: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onBack: () => void;
 }
 
-function ChangeForm({ booking, t, fields, busy, onSubmit, onBack }: ChangeFormProps) {
+function ChangeForm({ booking, t, fields, locale, suggestionsLabel, busy, onSubmit, onBack }: ChangeFormProps) {
+  const [pickup, setPickup] = useState(booking.pickup_location);
+  const [destination, setDestination] = useState(booking.destination);
   const [vehicle, setVehicle] = useState<FleetVehicle>(
     (FLEET_VEHICLES as readonly string[]).includes(booking.vehicle) ? (booking.vehicle as FleetVehicle) : "first_class",
   );
@@ -274,10 +292,23 @@ function ChangeForm({ booking, t, fields, busy, onSubmit, onBack }: ChangeFormPr
           <input name="journeyTime" type="time" required defaultValue={booking.journey_time.slice(0, 5)} />
         </label>
       </div>
-      <label className={accountStyles.field}>
-        <span className={accountStyles.label}>{fields.pickup}</span>
-        <input name="pickupLocation" required minLength={2} maxLength={300} defaultValue={booking.pickup_location} />
-      </label>
+      <div className={accountStyles.field}>
+        <label className={accountStyles.label} htmlFor="change-pickup">
+          {fields.pickup}
+        </label>
+        <AddressInput
+          id="change-pickup"
+          name="pickupLocation"
+          required
+          minLength={2}
+          maxLength={300}
+          value={pickup}
+          onValueChange={setPickup}
+          locale={locale}
+          city={booking.city}
+          suggestionsLabel={suggestionsLabel}
+        />
+      </div>
       {hourly ? (
         <label className={accountStyles.field}>
           <span className={accountStyles.label}>{fields.hoursField}</span>
@@ -291,10 +322,23 @@ function ChangeForm({ booking, t, fields, busy, onSubmit, onBack }: ChangeFormPr
           />
         </label>
       ) : (
-        <label className={accountStyles.field}>
-          <span className={accountStyles.label}>{fields.destination}</span>
-          <input name="destination" required minLength={2} maxLength={300} defaultValue={booking.destination} />
-        </label>
+        <div className={accountStyles.field}>
+          <label className={accountStyles.label} htmlFor="change-destination">
+            {fields.destination}
+          </label>
+          <AddressInput
+            id="change-destination"
+            name="destination"
+            required
+            minLength={2}
+            maxLength={300}
+            value={destination}
+            onValueChange={setDestination}
+            locale={locale}
+            city={booking.city}
+            suggestionsLabel={suggestionsLabel}
+          />
+        </div>
       )}
       {booking.service === "airport_transfer" && (
         <label className={accountStyles.field}>

@@ -6,6 +6,9 @@ from django.conf import settings
 from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 
+from maps.models import RouteFields
+from maps.types import RouteQuery
+
 from .choices import CITY_TIMEZONES, DEFAULT_TIMEZONE, HIRE_HOURS_MAX, HIRE_HOURS_MIN, Locale
 
 # No 0/O or 1/I, so a reference read out over the phone is unambiguous.
@@ -22,11 +25,12 @@ def generate_manage_token():
     return secrets.token_urlsafe(24)
 
 
-class Booking(models.Model):
+class Booking(RouteFields, models.Model):
     """A chauffeur booking at a fixed price from the admin's price grid.
 
     The customer pays later (the chauffeur or an invoice). Staff confirm each
-    booking once a chauffeur and car are assigned.
+    booking once a chauffeur and car are assigned. Its route, distance and
+    driving time come from the maps app (RouteFields), worked out after saving.
     """
 
     class Status(models.TextChoices):
@@ -124,6 +128,10 @@ class Booking(models.Model):
         """Pickup as an aware datetime, in the city's own time zone."""
         tz = zoneinfo.ZoneInfo(CITY_TIMEZONES.get(self.city, DEFAULT_TIMEZONE))
         return datetime.combine(self.journey_date, self.journey_time, tzinfo=tz)
+
+    def route_query(self):
+        """For the maps app: pickup to destination (pickup only for hourly hire)."""
+        return RouteQuery(self.pickup_location, self.destination, city=self.city, language=self.locale)
 
     @property
     def is_open(self):

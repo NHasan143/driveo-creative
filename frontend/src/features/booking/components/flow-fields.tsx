@@ -9,13 +9,27 @@ export function FlowField({
   label,
   hint,
   wide,
+  htmlFor,
   children,
 }: {
   label: string;
   hint?: ReactNode;
   wide?: boolean;
+  /** Label a control by id instead of wrapping it, e.g. when it has a suggestion list. */
+  htmlFor?: string;
   children: ReactNode;
 }) {
+  if (htmlFor) {
+    return (
+      <div className={cn("grid content-start gap-2", wide && "sm:col-span-2")}>
+        <label htmlFor={htmlFor} className="text-sm font-semibold">
+          {label}
+        </label>
+        {children}
+        {hint && <small className="text-xs leading-5 text-muted-foreground">{hint}</small>}
+      </div>
+    );
+  }
   return (
     <label className={cn("grid content-start gap-2", wide && "sm:col-span-2")}>
       <span className="text-sm font-semibold">{label}</span>

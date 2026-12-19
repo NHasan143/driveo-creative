@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     "bookings",
     "content",
     "account",
+    "fleets",
+    "maps",
 ]
 
 MIDDLEWARE = [
@@ -290,6 +292,8 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_THROTTLE_RATES": {
         "bookings": os.environ.get("BOOKINGS_RATE") or "10/hour",
+        # Route previews on the booking map: one per address change while booking.
+        "routes": os.environ.get("ROUTES_RATE") or "120/hour",
         "staff_sign_in": os.environ.get("STAFF_SIGN_IN_RATE") or "20/hour",
         # Customer accounts (account app), per IP.
         "account_sign_in": os.environ.get("ACCOUNT_SIGN_IN_RATE") or "20/hour",
@@ -343,6 +347,14 @@ TWILIO_WHATSAPP_FROM = os.environ.get("TWILIO_WHATSAPP_FROM", "")
 # Approved WhatsApp template; without it a free-form body is sent, which
 # WhatsApp only delivers inside a 24-hour customer-service window.
 TWILIO_WHATSAPP_CONTENT_SID = os.environ.get("TWILIO_WHATSAPP_CONTENT_SID", "")
+
+# Google Maps Platform key for the server (Routes API + Geocoding API): the
+# route, distance and driving time of each booking and the booking map's
+# previews. Restrict it to those two APIs and the server's IP. Empty = no routes.
+# The website's own browser key is NEXT_PUBLIC_GOOGLE_MAPS_API_KEY.
+GOOGLE_MAPS_SERVER_KEY = os.environ.get("GOOGLE_MAPS_SERVER_KEY", "")
+# Which provider the maps app uses (maps/providers/). Only "google" for now.
+MAPS_PROVIDER = os.environ.get("MAPS_PROVIDER") or "google"
 
 # Used to build dashboard links in alerts.
 BACKEND_BASE_URL = os.environ.get("BACKEND_BASE_URL") or "http://localhost:8000"

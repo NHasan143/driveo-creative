@@ -4,6 +4,8 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.html import format_html_join
 
+from maps.admin import RouteAdminMixin
+
 from .models import Booking, Notification
 from .notifications import enqueue, queue_booking_notifications, whatsapp_chat_url
 
@@ -43,7 +45,7 @@ def apply_status(booking, new_status):
 
 
 @admin.register(Booking)
-class BookingAdmin(admin.ModelAdmin):
+class BookingAdmin(RouteAdminMixin, admin.ModelAdmin):
     list_display = [
         "reference",
         "pickup",
@@ -82,6 +84,7 @@ class BookingAdmin(admin.ModelAdmin):
         "passengers",
         "luggage",
         "notes",
+        "route_summary",
         "currency",
         "price_unit",
         "unit_price",
@@ -112,6 +115,7 @@ class BookingAdmin(admin.ModelAdmin):
                     ("journey_date", "journey_time"),
                     ("passengers", "luggage"),
                     "notes",
+                    "route_summary",
                 ]
             },
         ),

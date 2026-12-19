@@ -11,6 +11,8 @@ from rest_framework.settings import api_settings
 from rest_framework.throttling import BaseThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 
+from maps.services import queue_route
+
 from .models import Booking, Notification, generate_manage_token, generate_reference
 from .notifications import queue_booking_notifications
 from .serializers import BookingChangeSerializer, BookingCreateSerializer, BookingSerializer
@@ -59,6 +61,7 @@ class BookingCreateView(APIView):
                 customer=request.user if request.user.is_authenticated else None,
             )
             transaction.on_commit(lambda: queue_booking_notifications(booking, Notification.Event.CREATED))
+            transaction.on_commit(lambda: queue_route(booking))
 
         data = BookingSerializer(booking).data
         data["manage_token"] = booking.manage_token
@@ -106,9 +109,12 @@ class BookingDetailView(BookingAccessMixin, APIView):
         serializer = BookingChangeSerializer(booking, data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        route_before = (booking.pickup_location, booking.destination)
         with transaction.atomic():
             for name, value in serializer.validated_data.items():
                 setattr(booking, name, value)
+            if (booking.pickup_location, booking.destination) != route_before:
+                transaction.on_commit(lambda: queue_route(booking))
             # Driveo checks the new details again before confirming.
             booking.status = Booking.Status.PENDING
             booking.confirmed_at = None
@@ -141,3 +147,4 @@ class MyBookingsView(APIView):
     def get(self, request):
         bookings = request.user.bookings.order_by("-created_at")[:MY_BOOKINGS_LIMIT]
         return Response(BookingSerializer(bookings, many=True).data)
+

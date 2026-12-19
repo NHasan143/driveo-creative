@@ -1,5 +1,6 @@
 import type { LocalizedText } from "@/admin/lib/content/types";
 import { env } from "@/config/env";
+import type { RouteDto } from "@/features/maps/route";
 import { ApiError } from "@/lib/api/http-client";
 import { sessionRequest } from "@/lib/api/session-client";
 
@@ -33,6 +34,8 @@ export interface BookingDto {
   chauffeur_name: string;
   chauffeur_phone: string;
   vehicle_details: string;
+  /** The road, distance and driving time; null until worked out, or without Google Maps. */
+  route: RouteDto | null;
   can_change: boolean;
   change_deadline: string;
   created_at: string;

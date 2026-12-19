@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { useAccount } from "@/features/account";
+import { AddressInput, formatDistance, formatDuration, RouteMap, useMediaQuery, useRoutePreview } from "@/features/maps";
 import {
   CITIES,
   FLEET_VEHICLES,
@@ -41,6 +42,7 @@ export interface BookingFlowLabels {
   bar: Dictionary["bookingBar"];
   pricing: Dictionary["pricing"];
   cityNames: Dictionary["cities"]["names"];
+  routeMap: Dictionary["routeMap"];
 }
 
 interface BookingFlowProps {
@@ -138,7 +140,7 @@ function SummaryRow({ label, children }: { label: string; children: ReactNode })
 
 /** Choose a car class, add the details, review and book: Blacklane's booking flow, on Driveo's booking API. */
 export function BookingFlow({ locale, labels, prices, vehicles }: BookingFlowProps) {
-  const { flow, booking, bar, pricing, cityNames } = labels;
+  const { flow, booking, bar, pricing, cityNames, routeMap } = labels;
   const query = useSearchParams();
   const [trip, setTrip] = useState<Trip>(() => tripFromQuery(new URLSearchParams(query.toString())));
   const [step, setStep] = useState(0);
@@ -172,6 +174,29 @@ export function BookingFlow({ locale, labels, prices, vehicles }: BookingFlowPro
   const chosen = trip.vehicle ? priceFor(prices, trip, trip.vehicle) : undefined;
   const vehicleName = vehicles.find((vehicle) => vehicle.key === trip.vehicle)?.name ?? "";
   const stepperLabels = { increase: booking.increase, decrease: booking.decrease, max: booking.max };
+  const routePreview = useRoutePreview({
+    origin: trip.pickup,
+    destination: isHourly ? undefined : trip.dropoff,
+    city: trip.city || undefined,
+    locale,
+  });
+  const route = routePreview.route;
+  // One map on the page: beside the form on wide screens, under the journey fields otherwise.
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const routeMapView = (
+    <RouteMap
+      route={route}
+      labels={routeMap}
+      locale={locale}
+      city={trip.city || undefined}
+      origin={trip.pickup}
+      destination={isHourly ? undefined : trip.dropoff}
+      loading={routePreview.status === "loading"}
+      problem={routePreview.status === "error" ? routePreview.problem : null}
+      hourly={isHourly}
+      height={wide ? "15rem" : "17rem"}
+    />
+  );
 
   function priceText(price: NonNullable<ReturnType<typeof priceFor>>) {
     return price.hourly && isHourly
@@ -336,15 +361,19 @@ export function BookingFlow({ locale, labels, prices, vehicles }: BookingFlowPro
                     ))}
                   </FlowSelect>
                 </FlowField>
-                <FlowField label={bar.pickup}>
-                  <input
+                <FlowField label={bar.pickup} htmlFor="trip-pickup">
+                  <AddressInput
+                    id="trip-pickup"
                     className={inputClass}
                     required
                     minLength={2}
                     maxLength={300}
                     placeholder={bar.pickupPlaceholder}
                     value={trip.pickup}
-                    onChange={(event) => update({ pickup: event.target.value })}
+                    onValueChange={(pickup) => update({ pickup })}
+                    locale={locale}
+                    city={trip.city || undefined}
+                    suggestionsLabel={routeMap.suggestions}
                   />
                 </FlowField>
                 {isHourly ? (
@@ -358,15 +387,19 @@ export function BookingFlow({ locale, labels, prices, vehicles }: BookingFlowPro
                     </FlowSelect>
                   </FlowField>
                 ) : (
-                  <FlowField label={bar.dropoff}>
-                    <input
+                  <FlowField label={bar.dropoff} htmlFor="trip-dropoff">
+                    <AddressInput
+                      id="trip-dropoff"
                       className={inputClass}
                       required
                       minLength={2}
                       maxLength={300}
                       placeholder={bar.dropoffPlaceholder}
                       value={trip.dropoff}
-                      onChange={(event) => update({ dropoff: event.target.value })}
+                      onValueChange={(dropoff) => update({ dropoff })}
+                      locale={locale}
+                      city={trip.city || undefined}
+                      suggestionsLabel={routeMap.suggestions}
                     />
                   </FlowField>
                 )}
@@ -392,6 +425,7 @@ export function BookingFlow({ locale, labels, prices, vehicles }: BookingFlowPro
                   </FlowField>
                 </div>
               </div>
+              {!wide && <div className="mt-6">{routeMapView}</div>}
             </section>
 
             <section aria-labelledby="class-title">
@@ -702,6 +736,7 @@ export function BookingFlow({ locale, labels, prices, vehicles }: BookingFlowPro
       </div>
 
       <aside className="rounded-3xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]">
+        {wide && <div className="mb-5">{routeMapView}</div>}
         <h2 className="font-display text-xl font-medium">{flow.journeyTitle}</h2>
         <dl className="mt-3">
           {trip.service && <SummaryRow label={booking.service}>{booking.serviceOptions[trip.service]}</SummaryRow>}
@@ -713,6 +748,12 @@ export function BookingFlow({ locale, labels, prices, vehicles }: BookingFlowPro
             </SummaryRow>
           ) : (
             trip.dropoff && <SummaryRow label={bar.dropoff}>{trip.dropoff}</SummaryRow>
+          )}
+          {route?.distance_meters != null && (
+            <SummaryRow label={routeMap.distance}>
+              {formatDistance(route.distance_meters, locale, trip.city || undefined)}
+              {route.duration_seconds != null && ` · ${formatDuration(route.duration_seconds, locale)}`}
+            </SummaryRow>
           )}
           {trip.date && (
             <SummaryRow label={bar.date}>

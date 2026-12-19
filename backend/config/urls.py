@@ -24,4 +24,5 @@ urlpatterns = [
     path("api/v1/", include("bookings.urls")),
     path("api/v1/", include("content.urls")),
     path("api/v1/", include("account.urls")),
+    path("api/v1/", include("maps.urls")),
 ]

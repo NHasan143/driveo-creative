@@ -22,7 +22,7 @@ export default async function ManageBookingPage() {
       <AccountPage eyebrow={t.manageBooking.eyebrow} wide>
         {/* The reference and token are only known in the browser, so the shell prerenders without them. */}
         <Suspense fallback={null}>
-          <ManageBooking locale={locale} t={t.manageBooking} fields={t.booking} />
+          <ManageBooking locale={locale} t={t.manageBooking} fields={t.booking} mapLabels={t.routeMap} />
         </Suspense>
       </AccountPage>
     </>

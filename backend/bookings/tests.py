@@ -1,5 +1,6 @@
 import re
 import smtplib
+import urllib.error
 from datetime import timedelta
 from decimal import Decimal
 from unittest import mock
@@ -18,6 +19,9 @@ from content.models import City, Service, ServicePrice, Vehicle
 
 from .models import Booking, Notification
 from .notifications import RetryableDeliveryError, deliver, requeue_stale_notifications, whatsapp_chat_url
+from maps.tasks import save_route
+from maps.tests import ROUTE_KEY, drive_response
+
 from .tasks import send_notification
 
 URL = reverse("booking-create")
@@ -458,3 +462,66 @@ class WhatsAppLinkTests(TestCase):
 
     def test_local_numbers_have_none(self):
         self.assertIsNone(whatsapp_chat_url("020 7946 0000"))
+
+
+
+@override_settings(**ALERTS, **ROUTE_KEY)
+class BookingRouteTests(BookingApiTestCase):
+    """Bookings use the maps app: a route after each booking and each address change."""
+
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch("maps.providers.google.urllib.request.urlopen", return_value=drive_response())
+        self.urlopen = patcher.start()
+        self.addCleanup(patcher.stop)
+        route_task = mock.patch.object(
+            save_route, "delay", side_effect=lambda label, pk: save_route.apply(args=(label, pk), throw=True)
+        )
+        self.route_delay = route_task.start()
+        self.addCleanup(route_task.stop)
+
+    def test_a_new_booking_gets_its_route(self):
+        data = self.book()
+        booking = Booking.objects.get(reference=data["reference"])
+        self.route_delay.assert_called_once_with("bookings.Booking", booking.pk)
+        self.assertEqual((booking.route_distance_m, booking.route_duration_s), (24500, 2100))
+
+        detail = self.client.get(
+            reverse("booking-detail", args=[booking.reference]), headers={"X-Booking-Token": data["manage_token"]}
+        ).json()
+        self.assertEqual(detail["route"]["distance_meters"], 24500)
+        self.assertEqual(detail["route"]["destination"], {"lat": 51.5099, "lng": -0.1478})
+
+    def test_hourly_hire_locates_the_pickup_only(self):
+        from maps.tests import geocode_response
+
+        self.urlopen.return_value = geocode_response()
+        data = self.book(service="hourly_hire", destination="", hire_hours=3, flight_number="")
+        route = Booking.objects.get(reference=data["reference"]).route
+        self.assertEqual((route["origin"], route["destination"]), ({"lat": 51.5, "lng": -0.12}, None))
+
+    def test_a_new_route_only_when_the_addresses_change(self):
+        data = self.book()
+        url = reverse("booking-detail", args=[data["reference"]])
+        headers = {"X-Booking-Token": data["manage_token"]}
+        self.route_delay.reset_mock()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.patch(url, {"passengers": 3}, content_type="application/json", headers=headers)
+        self.route_delay.assert_not_called()
+
+        self.urlopen.return_value = drive_response(distance=31000)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.patch(url, {"destination": "Canary Wharf"}, content_type="application/json", headers=headers)
+        self.assertEqual(Booking.objects.get().route_distance_m, 31000)
+
+    def test_maps_down_never_blocks_a_booking(self):
+        self.urlopen.side_effect = urllib.error.URLError("offline")
+        with mock.patch.object(save_route, "retry", side_effect=RuntimeError("retry later")):
+            self.route_delay.side_effect = lambda label, pk: save_route.apply(args=(label, pk))
+            data = self.book()
+        self.assertIsNone(Booking.objects.get(reference=data["reference"]).route)
+
+    @override_settings(GOOGLE_MAPS_SERVER_KEY="")
+    def test_without_a_key_nothing_is_queued(self):
+        self.book()
+        self.route_delay.assert_not_called()

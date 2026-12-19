@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from bookings.models import Booking
+from maps.serializers import RouteField
 
 from .models import User
 from .serializers import EMAIL_TAKEN, PHONE_VALIDATOR, check_password_strength, email_taken
@@ -52,6 +53,8 @@ class CustomerSerializer(serializers.ModelSerializer):
 
 
 class StaffBookingSerializer(serializers.ModelSerializer):
+    route = RouteField()
+
     class Meta:
         model = Booking
         fields = [
@@ -68,6 +71,7 @@ class StaffBookingSerializer(serializers.ModelSerializer):
             "destination",
             "total_price",
             "currency",
+            "route",
         ]
         read_only_fields = fields
 

@@ -14,7 +14,7 @@ export default async function AccountHomePage() {
   return (
     <>
       <AccountPage eyebrow={t.account.eyebrow} wide>
-        <AccountDashboard locale={locale} t={t.account} />
+        <AccountDashboard locale={locale} t={t.account} mapLabels={t.routeMap} />
       </AccountPage>
     </>
   );
